@@ -2,22 +2,21 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
-enum EFoe { Walker, Snowman, Sniper, Snowball, Giant };
 namespace Winter {
- constexpr bool SpawnBall(int Roll){return Roll>=0&&Roll<8;} // uniform 0..999
- constexpr bool DropRifle(int Kind,int Roll){return Kind==Sniper&&Roll>=0&&Roll<15;}
- constexpr float Diameter(float Age){return 55+145*std::clamp(Age/45.f,0.f,1.f);}
+ constexpr bool RifleCache(int Roll){return Roll>=0&&Roll<15;} // One roll per world, 0..999.
  constexpr int StepNoise(bool Low,bool Run){return Low?250:Run?2700:800;}
 }
 struct FWinterRules {
- bool WhiteDeath=false,Rifle=false,ScopedGun=false;
+ bool Rifle=false,ScopedGun=false;
  int Rounds=0,Kit=0,Serum=0;
- float Frost=0;
- float Speed(bool Low,bool Run)const{return (Low?220:Run?700:450)*(1-Frost*.005f);}
- void Freeze(){Hp-=24;Heat=std::max(0.f,Heat-18);Frost=std::min(100.f,Frost+35);}
- bool Kill(int Kind,int Roll){
-  if(Kind==Giant)WhiteDeath=true;
-  return Winter::DropRifle(Kind,Roll);
+ float Frostbite=0;
+ float Speed(bool Low,bool Run)const{return (Low?220:Run?700:450)*(1-.005f*Frostbite);}
+ void MeleeHit(bool Icy){
+  Hp-=12;
+  if(Icy){
+   Heat=std::max(0.f,Heat-18);
+   Frostbite=std::min(100.f,Frostbite+35);
+  }else Virus=std::min(100.f,Virus+12);
  }
  bool Craft(){
   if(!Kit||!Serum)return false;
@@ -94,7 +93,7 @@ struct FWinterRules {
  }
  float Day()const{return .5f+.5f*std::cos(Time*6.2831853f/DaySeconds+1.f);}
  void Step(float D,bool Hot){
-  Frost=std::max(0.f,Frost-D*(Hot?13.f:.3f));
+  Frostbite=std::max(0.f,Frostbite-D*(Hot?13.f:.3f));
   Time+=D;Delay-=D;float T=Time-Last;
   ReloadStep(D);
   if(T>=21*DaySeconds){Addicted=false;History.clear();}

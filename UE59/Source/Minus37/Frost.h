@@ -10,18 +10,14 @@
 class UCameraComponent;
 class UProceduralMeshComponent;
 class UDirectionalLightComponent;
-struct FWalkerPart {
- TArray<FVector2D> UV;
- FColor Tint; TArray<int32> Indices,Remap;
-};
 struct FFrostEnemy {
+ bool Icy=false;
+ double Scale()const{return Icy?1.12:1.;}
  USceneComponent* Root=nullptr;
  UProceduralMeshComponent* Model=nullptr;
  FVector Goal=FVector::ZeroVector;
- float Age=0;
- USceneComponent* Ball=nullptr;
  float Memory=0,Attack=1,Health=100,Walk=0;
- int Kind=0,Frame=-1;
+ int Frame=-1;
 };
 struct FWinterDoor {
  USceneComponent* Pivot;
@@ -42,6 +38,8 @@ class AFrostHUD : public AHUD {
  GENERATED_BODY()
 public:
  virtual void DrawHUD() override;
+ double SampleStart=0;
+ int32 SampleFrames=0,DisplayedFPS=-1;
  UPROPERTY(Transient)
  TObjectPtr<UTexture2D> Vapor;
 };
@@ -55,6 +53,7 @@ public:
  FWinterRules Game;
  bool Menu=false,Low=false,CheckRun=false,InputReady=false;
  bool Friendly=true;
+ bool ShowFPS=true;
  TArray<FWinterDoor> Doors;
  USceneComponent *Sidearm=nullptr,*Slide=nullptr,*Mag=nullptr,*SmokeStick=nullptr,*Spark=nullptr,*MovingItem=nullptr;
  struct FDrop{FVector P,V;float Life;};
@@ -77,7 +76,7 @@ public:
  void DoorStep(float D);
  bool UseDoor(bool Tap);
  void Splat(FVector Point,FVector Direction);
- float VHS=.38f,NoticeTime=0;
+ float VHS=0,NoticeTime=0;
  FString Notice;
  USceneComponent *LongGun=nullptr,*Glove=nullptr,*Shell=nullptr;
  void Notify(const FString& Message){Notice=Message;NoticeTime=3;}
@@ -95,14 +94,16 @@ public:
  TArray<FBox> Blocks;
  TArray<FFrostEnemy> Enemies;
  TArray<FFrostItem> Items;
- TArray<FWalkerPart> Parts;
- TArray<TArray<FVector>> Frames;
+ USceneComponent* Dressing=nullptr;
+ UProceduralMeshComponent* Coat=nullptr;
+ FVector Travel=FVector::ZeroVector;
+ float ViewAngle=164;
  USceneComponent* Node(USceneComponent* Parent,FVector Loc);
  UStaticMeshComponent* Piece(USceneComponent* Parent,FVector Loc,FVector Size,uint32 RGB,int Shape=0);
- void ReadWalk();
+ void Outfit();
  void PoseEnemy(FFrostEnemy& E,int Index);
  void City();
- void SpawnEnemy(FVector Pos,int Kind);
+ void SpawnMob(FVector Pos,bool Icy=false);
  void FirePit(FVector Pos,bool Stove);
  void Noise(float Radius);
  void Shoot();
