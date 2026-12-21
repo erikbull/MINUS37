@@ -24,6 +24,11 @@ with (root/'Content/Runtime/walk.m37').open('rb') as f:
  assert len(poses)==16 and not f.read(1)
 print(f'PASS: {count} triangles, {len(poses)} poses, {k} materials')
 runtime=root/'Content/Runtime'
+for name,height in [('Survivor',640),('Infected',853),('Rimewalker',853)]:
+ data=(runtime/(name+'.png')).read_bytes()
+ assert data[:8]==bytes.fromhex('89504e470d0a1a0a')
+ assert struct.unpack_from('>II',data,16)==(1280,height), 'Turnaround UV layout changed'
+print('PASS: survivor, infected and rimewalker texture dimensions')
 for name in ['Hide','Walnut','Parker','Snowpack','Brick','Twill','Walker','Road']:
  data=(runtime/(name+'.png')).read_bytes()
  assert data.startswith(b'\x89PNG\r\n\x1a\n') and min(struct.unpack_from('>II',data,16))>=512
