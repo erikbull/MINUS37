@@ -9,17 +9,17 @@
 - Справа каждый силуэт соответствует одному месту в патроннике или магазине. Для двустволки сохранена сторона каждого ствола. Число за разделителем — запас патронов, для пистолета — число запасных магазинов.
 - Активный холод меняет интенсивность за цикл в 8 секунд, ранение — в 5 секунд. Нагревание и лечение плавно убирают эффекты. Маски не смещают мир и прицел.
 
-Пороги управляют только графикой. Порядок расходования патронов, урон и скорость охлаждения определяются в Rules.h.
+Пороги управляют только графикой. Порядок расходования патронов, урон и скорость охлаждения определяются в [WeaponState.h](../UE59/Source/Minus37/Public/Combat/WeaponState.h) и [Rules.h](../UE59/Source/Minus37/Public/Survival/Rules.h).
 
 ## Карта кода
 
 | Файл | Назначение |
 |---|---|
-| [HudState.h](../UE59/Source/Minus37/HudState.h) | Расчёт интенсивности, фаз и состояния боезапаса без зависимостей от UE |
-| [FrostHUD.cpp](../UE59/Source/Minus37/FrostHUD.cpp) | Порядок отрисовки, виджеты и подсказки |
-| [HudEffects.cpp](../UE59/Source/Minus37/HudEffects.cpp) | Генерация двух масок при старте, отрисовка, пар и VHS |
-| [HudPanels.cpp](../UE59/Source/Minus37/HudPanels.cpp) | Карманы, пауза, экран смерти и FPS |
-| [HudCapture.cpp](../UE59/Source/Minus37/HudCapture.cpp) | Режим визуальной проверки для разработки |
+| [HudState.h](../UE59/Source/Minus37/Public/UI/HudState.h) | Расчёт интенсивности, фаз и состояния боезапаса без зависимостей от UE |
+| [FrostHUD.cpp](../UE59/Source/Minus37/Private/UI/FrostHUD.cpp) | Порядок отрисовки, виджеты и подсказки |
+| [HudEffects.cpp](../UE59/Source/Minus37/Private/UI/HudEffects.cpp) | Генерация двух масок при старте, отрисовка, пар и VHS |
+| [HudPanels.cpp](../UE59/Source/Minus37/Private/UI/HudPanels.cpp) | Карманы, пауза, экран смерти и FPS |
+| [HudCapture.cpp](../UE59/Source/Minus37/Private/Developer/HudCapture.cpp) | Режим визуальной проверки для разработки |
 
 ## Воспроизведение
 

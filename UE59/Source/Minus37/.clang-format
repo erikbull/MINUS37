@@ -1,0 +1,14 @@
+BasedOnStyle: Microsoft
+IndentWidth: 4
+AccessModifierOffset: -4
+UseTab: Never
+ColumnLimit: 120
+BreakBeforeBraces: Allman
+AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+SortIncludes: Never
+PointerAlignment: Left
+DerivePointerAlignment: false
+NamespaceIndentation: None
+StatementMacros: [UPROPERTY, UCLASS, GENERATED_BODY, USTRUCT]
