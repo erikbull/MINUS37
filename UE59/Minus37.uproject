@@ -1,0 +1,1 @@
+{"FileVersion":3,"EngineAssociation":"5.9","Category":"Games","Modules":[{"Name":"Minus37","Type":"Runtime","LoadingPhase":"Default"}],"Plugins":[{"Name":"ModelContextProtocol","Enabled":false},{"Name":"ProceduralMeshComponent","Enabled":true}]}
