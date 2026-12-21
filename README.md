@@ -10,7 +10,7 @@
 
 - **Ctrl + Shift + B** собирает модуль без запуска игры. Журнал находится в UE59/Build.log.
 - **Терминал → Запустить задачу → MINUS37 • Играть** собирает и запускает игру.
-- [Отрисовка HUD](UE59/Source/Minus37/FrostHUD.cpp) использует [состояние индикаторов](UE59/Source/Minus37/HudState.h) и [PNG](UE59/Content/Runtime/HUD).
+- [HUD и проверка эффектов](Docs/HUD.md) · [Отрисовка](UE59/Source/Minus37/FrostHUD.cpp) · [Состояние](UE59/Source/Minus37/HudState.h) · [Иней и ранение](UE59/Source/Minus37/HudEffects.cpp).
 - [Игровые правила](UE59/Source/Minus37/Rules.h) можно [проверить](UE59/Tests/rules.cpp) без запуска редактора. Прототип Godot и референсы доступны в дереве файлов, но исключены из поиска по коду.
 
 ## Как запустить на Windows
