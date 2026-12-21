@@ -1,0 +1,41 @@
+from pathlib import Path
+import json, struct
+root=Path(__file__).resolve().parents[1]
+proj=json.loads((root/'Minus37.uproject').read_text())
+assert proj['EngineAssociation']=='5.9'
+assert proj['Modules'][0]['Name']=='Minus37'
+with (root/'Content/Runtime/walk.m37').open('rb') as f:
+ def read(fmt):
+  return struct.unpack('<'+fmt, f.read(struct.calcsize('<'+fmt)))
+ frames,n,k=read('iii')
+ assert (frames,n,k)==(16,11008,18)
+ count=0
+ for i in range(k):
+  r,g,b,l=read('iiii')
+  assert 0<l<=51000 and l%3==0
+  ix=read(f'{l}i')
+  assert min(ix)>=0 and max(ix)<n
+  count+=l//3
+ poses=set()
+ for _ in range(frames):
+  v=read(f'{n*3}h')
+  assert 1700<max(v[2::3])<2200
+  poses.add(v)
+ assert len(poses)==16 and not f.read(1)
+print(f'PASS: {count} triangles, {len(poses)} poses, {k} materials')
+runtime=root/'Content/Runtime'
+for name in ['Hide','Walnut','Parker','Snowpack','Brick','Twill','Walker','Road']:
+ data=(runtime/(name+'.png')).read_bytes()
+ assert data.startswith(b'\x89PNG\r\n\x1a\n') and min(struct.unpack_from('>II',data,16))>=512
+with (runtime/'walker.uv').open('rb') as f:
+ uv=read('ff'*n)
+ assert all(abs(v)<100 for v in uv)
+ mapped=0
+ for _ in range(6):
+  r,g,b,l=read('iiii')
+  assert 0<l<=count*3 and l%3==0
+  indices=read('i'*l)
+  assert min(indices)>=0 and max(indices)<n
+  mapped+=l//3
+ assert not f.read(1) and mapped==count
+print(f'PASS: 8 maps, {n} UV pairs, {mapped} triangles in 6 source materials')
