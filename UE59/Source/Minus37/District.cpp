@@ -208,6 +208,13 @@ void AFrostPawn::VerifyWorld(){
   else if(CheckStage==16&&Game.Time>12.76f)Snap(TEXT("RomeroSecond.png"));
   else if(CheckStage==17&&Game.Time>13.7f){
    UE_LOG(LogTemp,Display,TEXT("M37 Romero both ready=%d/%d reserve=%d"),Game.Ready(0),Game.Ready(1),Game.Ammo);
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::F6,IE_Pressed,FPlatformTime::Cycles64()));
+   CheckStage++;
+  }else if(CheckStage==18&&Game.Time>14.1f){
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::F6,IE_Released,FPlatformTime::Cycles64()));
+   ensureAlways(UseFrostline);
+   Snap(TEXT("FrostlineAlternate.png"));
+  }else if(CheckStage==19&&Game.Time>14.7f){
    CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));CheckStage++;
   }
   return;
