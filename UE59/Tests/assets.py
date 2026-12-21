@@ -44,3 +44,10 @@ with (runtime/'walker.uv').open('rb') as f:
   mapped+=l//3
  assert not f.read(1) and mapped==count
 print(f'PASS: 8 maps, {n} UV pairs, {mapped} triangles in 6 source materials')
+
+for name in ('Cold','Health_fill','Health_track','Health_low','Round_full','Round_empty'):
+ data=(runtime/'HUD'/(name+'.png')).read_bytes()
+ assert data.startswith(b'\x89PNG\r\n\x1a\n'), name
+ w,h=struct.unpack_from('>II',data,16)
+ assert w>0 and h>0 and data[25]==6, name
+print('PASS: 6 RGBA HUD textures')

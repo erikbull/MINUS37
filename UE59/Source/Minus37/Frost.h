@@ -37,7 +37,10 @@ UCLASS()
 class AFrostHUD : public AHUD {
  GENERATED_BODY()
 public:
+ virtual void BeginPlay() override;
  virtual void DrawHUD() override;
+ UPROPERTY(Transient)
+ TMap<FName,TObjectPtr<UTexture2D>> HudIcons;
  double SampleStart=0;
  int32 SampleFrames=0,DisplayedFPS=-1;
  UPROPERTY(Transient)

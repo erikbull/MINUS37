@@ -1,7 +1,28 @@
-#include "../Source/Minus37/Rules.h"
+#include "../Source/Minus37/HudState.h"
 #include <cassert>
 #include <cstdio>
 int main(){
+ {
+  FWinterRules g;
+  using Winter::HudState;
+  assert(!HudState(g).Cold && !HudState(g).Critical && HudState(g).Health==1);
+  g.Hp=25; g.Heat=30;
+  assert(HudState(g).Critical && HudState(g).Cold && HudState(g).Health==.25f);
+  g.Hp=-2; g.Heat=90; g.Frostbite=1;
+  assert(HudState(g).Health==0 && HudState(g).Cold);
+  g.Barrel[0]=2;
+  const HudState shotgun(g);
+  assert(shotgun.Capacity==2 && !shotgun.Loaded[0] && shotgun.Loaded[1]);
+  g.Pistol=true; g.Magazine=3;
+  const HudState pistol(g);
+  assert(pistol.Capacity==8 && pistol.Reserve==g.Mags);
+  for(int i=0;i<8;i++)assert(pistol.Loaded[i]==(i<3));
+  g.Pistol=false; g.ScopedGun=true;
+  assert(HudState(g).Capacity==1 && !HudState(g).Loaded[0]);
+  g.RifleLoaded=1;
+  assert(HudState(g).Loaded[0]);
+  puts("PASS: HUD thresholds, frostbite, barrels, magazine and rifle");
+ }
  FWinterRules cold;
  cold.MeleeHit(true);
  assert(cold.Hp==88&&cold.Frostbite==35&&cold.Heat==82&&cold.Virus==0&&cold.Speed(false,false)<450);
