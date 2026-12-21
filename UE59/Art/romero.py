@@ -58,4 +58,3 @@ with (out/'Romero.m37').open('wb') as f:
    m=s(j/30);d=mul(inv(initial[1]),m[1]);bar=mul(inv(m[1]),m[7])
    angle=lambda a,b:math.degrees(math.atan2(a,b))
    write('7f',d[0][3]*1.6,d[2][3]*1.6,d[1][3]*1.6,angle(d[1][0],d[0][0]),angle(d[2][0],d[0][0]),angle(d[1][2],d[2][2]),angle(bar[1][0],bar[0][0]))
-

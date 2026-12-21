@@ -49,4 +49,3 @@ for kind in ['Leather','Oak','Steel','Canvas']:
         assert E.connect_material_property(metal,'',P.MP_METALLIC)
     E.recompile_material(m)
     assert u.EditorAssetLibrary.save_loaded_asset(m)
-
