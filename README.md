@@ -4,6 +4,15 @@
 
 ![Улица MINUS 37 в Unreal Engine](Docs/Street.png)
 
+## Разработка в VS Code
+
+Откройте **MINUS37.code-workspace** из корня репозитория. В Windows задайте переменную среды UE59_ROOT, если движок не зарегистрирован в системе и установлен вне Program Files. После изменения среды перезапустите VS Code.
+
+- **Ctrl + Shift + B** собирает модуль без запуска игры. Журнал находится в UE59/Build.log.
+- **Терминал → Запустить задачу → MINUS37 • Играть** собирает и запускает игру.
+- [HUD и проверка эффектов](Docs/HUD.md) · [Отрисовка](UE59/Source/Minus37/FrostHUD.cpp) · [Состояние](UE59/Source/Minus37/HudState.h) · [Иней и ранение](UE59/Source/Minus37/HudEffects.cpp).
+- [Игровые правила](UE59/Source/Minus37/Rules.h) можно [проверить](UE59/Tests/rules.cpp) без запуска редактора. Прототип Godot и референсы доступны в дереве файлов, но исключены из поиска по коду.
+
 ## Как запустить на Windows
 
 1. Установите Unreal Engine 5.9.0 через Epic Games Launcher и Visual Studio с компонентами «Разработка игр на C++», MSVC и Windows SDK.
