@@ -60,3 +60,20 @@ for kind in ('Leather','Steel','Canvas','Oak'):
  for asset in ('M_'+kind,kind+'Masks',kind+'Normal'):
   assert (gear/(asset+'.uasset')).stat().st_size>1000,asset
 print('PASS: 4 first-person materials and 8 gear texture assets present')
+
+for name in ('Cold','Health_fill','Health_track','Health_low','Round_full','Round_empty'):
+ data=(runtime/'HUD'/(name+'.png')).read_bytes()
+ assert data.startswith(b'\x89PNG\r\n\x1a\n'), name
+ w,h=struct.unpack_from('>II',data,16)
+ assert w>0 and h>0 and data[25]==6, name
+print('PASS: 6 RGBA HUD textures')
+
+# Numeric face is bundled locally and must remain a real TrueType file.
+font=(runtime/'HUD/Gauge.ttf').read_bytes()
+assert font.startswith(b'\x00\x01\x00\x00')
+tables={tag:(offset,size) for tag,_,offset,size in
+        (struct.unpack_from('>4sIII',font,12+16*i) for i in range(struct.unpack_from('>H',font,4)[0]))}
+assert all(offset+size<=len(font) for offset,size in tables.values())
+assert {'cmap','glyf','hmtx','maxp'} <= {t.decode('ascii') for t in tables}
+assert struct.unpack_from('>H',font,tables[b'maxp'][0]+4)[0]==11
+print('PASS: Gauge face with ten numerals and .notdef')

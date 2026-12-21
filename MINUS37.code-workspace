@@ -1,0 +1,74 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.associations": {
+      "*.uproject": "json",
+      "*.inl": "cpp"
+    },
+    "files.watcherExclude": {
+      "**/Intermediate/**": true,
+      "**/DerivedDataCache/**": true,
+      "**/Saved/**": true
+    },
+    "C_Cpp.default.cppStandard": "c++20",
+    "files.exclude": {
+      "UE59/Binaries": true,
+      "UE59/Intermediate": true,
+      "UE59/Saved": true,
+      "UE59/DerivedDataCache": true
+    },
+    "search.exclude": {
+      "Godot_08/**": true,
+      "Reference/**": true,
+      "UE59/Art/**": true
+    }
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "MINUS37 • Сборка без запуска",
+        "type": "process",
+        "command": "cmd.exe",
+        "args": [
+          "/d",
+          "/c",
+          "UE59\\Start.cmd",
+          "--build-only"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder}"
+        },
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        },
+        "problemMatcher": "$msCompile"
+      },
+      {
+        "label": "MINUS37 • Играть",
+        "type": "process",
+        "command": "cmd.exe",
+        "args": [
+          "/d",
+          "/c",
+          "Play.cmd"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder}"
+        },
+        "problemMatcher": "$msCompile"
+      }
+    ]
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-vscode.cpptools",
+      "GitHub.vscode-pull-request-github"
+    ]
+  }
+}

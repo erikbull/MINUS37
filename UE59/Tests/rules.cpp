@@ -1,3 +1,4 @@
+#include "../Source/Minus37/HudState.h"
 #include "../Source/Minus37/Rules.h"
 #include "../Source/Minus37/FrostlineState.h"
 #include <cassert>
@@ -21,6 +22,57 @@ int main(){
  show(14,true);assert(ui.AmmoAlpha==1);
  hudGame.Pistol=true;show(15,true);assert(!ui.AmmoAlpha);
  puts("PASS: Frostline cold hysteresis, HP, fade, chamber states, timeout, pistol");
+ {
+  FWinterRules g;
+  using Winter::HudState;
+  assert(!HudState(g).Chill && !HudState(g).Injury && HudState(g).Health==1);
+  g.Hp=25; g.Heat=30;
+  assert(HudState(g).Injury>0 && HudState(g).Chill>0 && HudState(g).Health==.25f);
+  g.Hp=-2; g.Heat=90; g.Frostbite=35;
+  assert(HudState(g).Health==0 && HudState(g).Chill>0 && HudState(g).Freeze>0);
+  g.Frostbite=0;
+  float previous=0;
+  for(int level=100;level>=0;--level){
+   g.Hp=g.Heat=float(level);
+   const HudState s(g);
+   assert(s.Freeze>=previous && s.Freeze<=1 && s.Injury>=0 && s.Injury<=1);
+   if(level>=45)assert(s.Injury==0);
+   if(level>=35)assert(s.Freeze==0);
+   previous=s.Freeze;
+  }
+  Winter::HudExposure slow,fast;
+  const HudState danger(g);
+  assert(danger.Injury==1 && danger.Freeze==1);
+  for(int i=0;i<30;i++)slow.Update(danger,1.f/30);
+  for(int i=0;i<120;i++)fast.Update(danger,1.f/120);
+  assert(std::abs(slow.Ice-fast.Ice)<.0001f && std::abs(slow.Red-fast.Red)<.0001f);
+  assert(slow.Ice>0 && slow.Ice<1 && slow.Red>0 && slow.Red<1);
+  for(int i=0;i<30;i++)slow.Update(danger,1.f/30);
+  assert(slow.IceWave>.999f);
+  for(int i=0;i<90;i++)slow.Update(danger,1.f/30);
+  assert(std::abs(slow.RedWave)<.0001f);
+  for(int i=0;i<90;i++)slow.Update(danger,1.f/30);
+  assert(std::abs(slow.IceWave)<.0001f);
+  g.Hp=g.Heat=100;
+  const HudState safe(g);
+  slow.Update(safe,.05f);
+  assert(slow.Ice>.9f && slow.Red>.9f);
+  for(int i=0;i<300;i++)slow.Update(safe,1.f/30);
+  assert(slow.Ice<.001f && slow.Red<.001f);
+  puts("PASS: smooth recovery, mixed exposure, 5s/8s waves and 30/120 fps");
+  g.Barrel[0]=2;
+  const HudState shotgun(g);
+  assert(shotgun.Capacity==2 && !shotgun.Loaded[0] && shotgun.Loaded[1]);
+  g.Pistol=true; g.Magazine=3;
+  const HudState pistol(g);
+  assert(pistol.Capacity==8 && pistol.Reserve==g.Mags);
+  for(int i=0;i<8;i++)assert(pistol.Loaded[i]==(i<3));
+  g.Pistol=false; g.ScopedGun=true;
+  assert(HudState(g).Capacity==1 && !HudState(g).Loaded[0]);
+  g.RifleLoaded=1;
+  assert(HudState(g).Loaded[0]);
+  puts("PASS: HUD thresholds, frostbite, barrels, magazine and rifle");
+ }
  FWinterRules cold;
  cold.MeleeHit(true);
  assert(cold.Hp==88&&cold.Frostbite==35&&cold.Heat==82&&cold.Virus==0&&cold.Speed(false,false)<450);

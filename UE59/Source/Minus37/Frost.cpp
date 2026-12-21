@@ -303,6 +303,7 @@ void AFrostPawn::UpdateEnemies(float D){
 void AFrostPawn::InputStep(float D,APlayerController* PC){
  auto Tap=[PC](FKey K){return PC->WasInputKeyJustPressed(K);};
  auto Down=[PC](FKey K){return PC->IsInputKeyDown(K);};
+ if(Tap(EKeys::F6))UseFrostline=!UseFrostline;
  if(Tap(EKeys::F8)){
   ShowFPS=!ShowFPS;
   GConfig->SetBool(TEXT("Minus37"),TEXT("FPS"),ShowFPS,GGameUserSettingsIni);
@@ -485,99 +486,4 @@ void AFrostPawn::Tick(float D){
  if(Game.Bag)Coat->SetRelativeRotation({0,ViewAngle,0});
  Flare->SetVisibility(Game.Shotgun()&&ShotAge<.065f,true);
  for(int I=0;I<2;I++)Cases[I]->SetVisibility(Game.Shotgun()&&Game.Open&&Game.Barrel[I]==1,true);
-}
-void AFrostHUD::DrawHUD(){
- Super::DrawHUD();
- auto* P=Cast<AFrostPawn>(GetOwningPawn());
- if(!P||!Canvas){if(Overlay)Overlay->SetVisibility(ESlateVisibility::Collapsed);return;}
- if(!Overlay){
-  Overlay=CreateWidget<UFrostlineWidget>(GetOwningPlayerController());
-  if(Overlay)Overlay->AddToViewport();
- }
- if(Overlay)Overlay->Present(*P);
- const auto& G=P->Game;float W=Canvas->SizeX,H=Canvas->SizeY,S=FMath::Clamp(W/1250.f,.75f,1.8f);
- FLinearColor Ink(.012f,.012f,.011f,.60f),White(.91f,.89f,.83f),Gold(.76f,.62f,.42f);
- auto Text=[&](FString T,float X,float Y,float Scale,FLinearColor C){DrawText(T,C,X,Y,nullptr,S*Scale,false);};
- if(P->Smoking>0&&P->Smoking<2.8f){
-  if(!Vapor){
-   TArray64<uint8> Pixels;
-   for(int Y=0;Y<128;Y++)for(int X=0;X<128;X++){
-    FVector2D V((X-63.5)/64.,(Y-63.5)/64.);
-    double Edge=FMath::Max(0.,1.-V.SizeSquared());
-    double Detail=.55+.34*FMath::PerlinNoise2D(V*5)+.2*FMath::PerlinNoise2D(V*13);
-    Pixels.Append({255,255,255,uint8(245*Edge*Edge*Detail)});
-   }
-   Vapor=UTexture2D::CreateTransient(128,128,PF_B8G8R8A8,NAME_None,Pixels);
-   Vapor->UpdateResource();
-  }
-  for(int I=0;I<28;I++){
-   float A=(2.8f-P->Smoking)-I*.04f;
-   if(A<=0||A>=1.55f)continue;
-   float X=W*(.48f+.08f*A+.023f*FMath::Sin(A*6+I*.39f));
-   float Y=H*(.8f-.41f*A);
-   float Radius=H*(.032f+A*.095f);
-   DrawTexture(Vapor,X-Radius,Y-Radius,2*Radius,2*Radius,0,0,1,1,
-    FLinearColor(.72f,.81f,.87f,.11f*FMath::Sin(A*2)),BLEND_Translucent,1,false,I*79+A*61,FVector2D(.5,.5));
-  }
- }
- if(P->Hit>0)DrawRect(FLinearColor(.62f,.01f,.012f,P->Hit*.55f),0,0,W,H);
-
- if(P->VHS>0){
-  for(int Y=0;Y<H;Y+=4)DrawRect(FLinearColor(0,0,.03f,P->VHS*.016f),0,Y,W,1);
-
- }
- if(!G.Bag&&!P->Menu&&G.Hp>0){
-  if(P->WatchBlend>.35f)Dial(P,W);
-  auto CenterText=[&](const FString& Label,float Y,FLinearColor Color){
-   float TW=0,TH=0;
-   GetTextSize(Label,TW,TH,nullptr,S*1.08f);
-   Text(Label,(W-TW)*.5f+1,Y+1,1.08f,FLinearColor::Black);
-   Text(Label,(W-TW)*.5f,Y,1.08f,Color);
-  };
-  if(P->NoticeTime>0)CenterText(P->Notice,H*.72f,Gold);
-  if(!P->Hint.IsEmpty()&&!P->Inspect)CenterText(P->Hint,H*.81f,White);
-  if(!G.Shotgun()&&(G.Reload>0||P->Inspect||G.Delay>0))
-   CenterText(FString::Printf(TEXT("%d   /   %d"),G.Pistol?G.Magazine:G.RifleLoaded,G.Pistol?G.Mags:G.Rounds),H*.90f,White);
- }else if(G.Bag&&!P->Menu&&G.Hp>0){
-  const float Panel=W*.68f;
-  DrawRect(Ink,Panel-248*S,H/2-94*S,496*S,266*S);
-  Text(TEXT("КАРМАНЫ    /    Мышь — осмотр"),Panel-220*S,H/2-78*S,1.55f,Gold);
-  Text(FString::Printf(TEXT("Дрова %d     Зажигалки %d     Патроны %d"),G.Wood,G.Lighters,G.Ammo),Panel-220*S,H/2-32*S,1.2f,White);
-  Text(FString::Printf(TEXT("Еда %d [Q]    Вакцины %d [V]    Сигареты %d [C]"),G.Food,G.Med,G.Cigs),Panel-220*S,H/2,1.1f,White);
-  Text(FString::Printf(TEXT("B  Вакцина   •   набор %d   сыворотка %d    /    винт. %d"),G.Kit,G.Serum,G.Rounds),Panel-220*S,H/2+23*S,1.f,Gold);
-  Text(FString::Printf(TEXT("Магазины пистолета %d   ·   Tab  Закрыть"),G.Mags),Panel-220*S,H/2+45*S,1.2f,Gold);
-  Text(FString::Printf(TEXT("Здоровье %.0f   Тепло %.0f   Сытость %.0f"),G.Hp,G.Heat,G.Full),Panel-220*S,H/2+78*S,1.12f,White);
-  Text(FString::Printf(TEXT("Вирус %.0f%%   Обморожение %.0f%%   Тяга %.0f%%"),G.Virus,G.Frostbite,G.Urge),Panel-220*S,H/2+103*S,1.08f,White);
-  Text(G.Withdrawal?TEXT("Ломка • раздражение"):TEXT("T   Часы и термометр"),Panel-220*S,H/2+130*S,1.04f,Gold);
- }
- if(P->Menu||G.Hp<=0){
-  DrawRect(Ink,0,0,W,H);float X=W/2-212*S,Y=H/2-110*S;
-  Text(P->Menu?TEXT("MINUS 37    /    ПАУЗА"):TEXT("ВЫ ПОГИБЛИ"),X,Y,2,Gold);
-  if(P->Menu){
-   Text(FString::Printf(TEXT("Громкость     ←  %d%%  →"),FMath::RoundToInt(P->Volume*100)),X,Y+66*S,1.4f,White);
-   Text(FString::Printf(TEXT("Мышь              ↓  %d%%  ↑"),FMath::RoundToInt(P->Sensitivity*100)),X,Y+105*S,1.4f,White);
-   Text(FString::Printf(TEXT("VHS   PgUp / PgDn   %d%%"),FMath::RoundToInt(P->VHS*100)),X,Y+137*S,1.1f,White);
-   Text(TEXT("F8    Показать / скрыть FPS"),X,Y+167*S,1.1f,White);
-   Text(FString::Printf(TEXT("H    Критическое здоровье всегда   %s"),P->PinCritical?TEXT("да"):TEXT("нет")),X,Y+197*S,1.1f,White);
-   Text(FString::Printf(TEXT("− / +    Размер HUD   %.0f%%"),P->HudScale*100),X,Y+227*S,1.1f,White);
-   Text(TEXT("T    Часы и термометр     Tab    Карманы"),X,Y+257*S,1.1f,White);
-   Text(TEXT("Esc / P    Продолжить      Alt+F4    Выход"),X,Y+287*S,1.1f,Gold);
-  }else Text(TEXT("R    Начать заново"),X,Y+68*S,1.4f,White);
- }
- // Use real frame intervals, independent of the simulation's delta clamp.
- const double Now=FPlatformTime::Seconds();
- if(SampleStart==0)SampleStart=Now;
- else ++SampleFrames;
- if(Now-SampleStart>=.5){
-  DisplayedFPS=FMath::RoundToInt(SampleFrames/(Now-SampleStart));
-  SampleStart=Now;
-  SampleFrames=0;
- }
- if(P->ShowFPS){
-  const FString Label=DisplayedFPS<0?TEXT("— FPS"):FString::Printf(TEXT("%d FPS"),DisplayedFPS);
-  float Width=0,Height=0;
-  GetTextSize(Label,Width,Height,nullptr,1.2f*S);
-  DrawRect(Ink,W-18-Width-20*S,18,Width+20*S,Height+12*S);
-  Text(Label,W-18-Width-10*S,18+6*S,1.2f,White);
- }
 }
