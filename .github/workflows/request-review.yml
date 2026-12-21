@@ -1,0 +1,26 @@
+name: Request review for erikbull
+
+on:
+  pull_request_target:
+    types: [opened, ready_for_review, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  request-review:
+    if: github.event.pull_request.user.login == 'erikbull' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      # Use only GitHub metadata. Never check out or execute PR code in this job.
+      - name: Request alxndrshii
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/requested_reviewers"
+          pending=$(gh api "$endpoint" --jq '.users | any(.login == "alxndrshii")')
+          if [[ "$pending" == false ]]; then
+            gh api --method POST "$endpoint" -f 'reviewers[]=alxndrshii' --silent
+          fi
