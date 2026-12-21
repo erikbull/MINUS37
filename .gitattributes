@@ -1,0 +1,13 @@
+* text=auto
+*.cmd text eol=crlf
+*.uasset binary
+*.umap binary
+*.bin binary
+*.glb binary
+*.m37 binary
+*.uv binary
+*.tga binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.webp binary

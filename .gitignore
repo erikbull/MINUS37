@@ -1,0 +1,21 @@
+# Generated files and local settings
+**/.godot/
+**/.vs/
+**/Binaries/
+**/Intermediate/
+**/Saved/
+**/DerivedDataCache/
+**/__pycache__/
+**/Build.log
+*.log
+*.pdb
+*.user
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+**/Config/DefaultEngine.local.ini
+*.sln
+*.VC.db
