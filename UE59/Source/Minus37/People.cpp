@@ -193,7 +193,7 @@ void AFrostPawn::Outfit(){
  auto* Backdrop=Piece(Dressing,{71,0,0},{1,260,180},0x22221f);
  Backdrop->SetCastShadow(false);
  auto Light=[&](USceneComponent* Parent,FVector Loc,float Power,float Radius,FLinearColor Color){
-  auto* L=NewObject<UPointLightComponent>(this);
+  auto* L=NewObject<UPointLightComponent>(this);L->SetMobility(EComponentMobility::Movable);
   L->SetupAttachment(Parent);L->SetRelativeLocation(Loc);
   L->SetCastShadows(false);L->SetAttenuationRadius(Radius);L->SetIntensity(Power);
   L->SetLightColor(Color);L->SetSourceRadius(12);L->RegisterComponent();return L;

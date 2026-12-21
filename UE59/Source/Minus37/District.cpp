@@ -1,4 +1,6 @@
 #include "Frost.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "InputKeyEventArgs.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -49,13 +51,17 @@ void AFrostPawn::Car(FVector A,uint32 Color){
 }
 
 bool AFrostPawn::Indoors(FVector P)const{
+ for(const FVector& A:Ruins){
+  FVector Q=P-A;
+  if(Q.X>0&&Q.X<830&&Q.Y> -225&&Q.Y<465)return true;
+ }
  return FMath::Abs(P.X)<4800&&FMath::Abs(P.Y)<4800&&
   FMath::Abs(FMath::Fmod(FMath::Abs(P.X),2400.)-1200)<700&&
   FMath::Abs(FMath::Fmod(FMath::Abs(P.Y),2400.)-1200)<700;
 }
 void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
  auto Lamp=[&](FVector Offset,float Power,float Radius,FLinearColor Tint){
-  auto* Light=NewObject<UPointLightComponent>(this);
+  auto* Light=NewObject<UPointLightComponent>(this);Light->SetMobility(EComponentMobility::Movable);
   Light->SetupAttachment(WorldRoot);Light->SetRelativeLocation(A+Offset);
   Light->SetLightColor(Tint);Light->SetIntensity(Power);
   Light->SetAttenuationRadius(Radius);Light->SetCastShadows(false);Light->RegisterComponent();
@@ -64,64 +70,110 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
  Piece(WorldRoot,A+FVector(0,0,268),{5,5,64},0x302b26,2);
  Piece(WorldRoot,A+FVector(0,0,240),{64,64,22},0x394347,3);
  Piece(WorldRoot,A+FVector(0,0,230),{32,32,20},0xffd69a,1);
- Lamp({320,-822,270},4850,975,{1,.48f,.21f});
+ Lamp({320,-822,235},Type%3?2800:580,875,{1,.48f,.21f});
+ Piece(WorldRoot,A+FVector(320,-754,258),{9,128,8},0x302b26);
+ Piece(WorldRoot,A+FVector(320,-808,241),{23,23,30},Type%3?0xffcb74:0x736554,2);
+ Piece(WorldRoot,A+FVector(320,-808,258),{52,52,21},0x263336,3);
  Lamp({-370,-872,255},1760,900,{.61f,.75f,1});
- for(int S:{-1,1}){
-  Piece(WorldRoot,A+FVector(S*111,-707,290),{11,24,71},0x4c4945);
- }
- Piece(WorldRoot,A+FVector(0,-721,283),{289,19,64},0x293f45);
- for(int Z:{255,311})Piece(WorldRoot,A+FVector(0,-734,Z),{287,6,3},0xb9975d);
- if(Type%4==0){
-  Piece(WorldRoot,A+FVector(0,-737,282),{46,8,14},0x9dcaa3);
-  Piece(WorldRoot,A+FVector(0,-737,282),{14,8,46},0x9dcaa3);
- }
- Piece(WorldRoot,A+FVector(320,-758,305),{10,132,9},0x242525);
- Piece(WorldRoot,A+FVector(320,-810,281),{29,29,44},0xffcb74,2);
- Piece(WorldRoot,A+FVector(320,-810,305),{64,64,25},0x263336,3);
- for(int S:{-1,1})Lamp({S*582.,0,205},420,460,{.53f,.7f,1});
- auto Solid=[&](FVector Offset,FVector Size,uint32 Tint){
-  Blocks.Add(FBox(A+Offset-Size*.5,A+Offset+Size*.5));
-  auto* Face=Piece(WorldRoot,A+Offset,Size,Tint);
-  if(Tint==Color){
-   Face->SetMaterial(0,Finish(Face,Color,TEXT("Brick"),.86f,float(FMath::Max(Size.X,Size.Y)/485.),float(Size.Z/300.)));
-  }
+ auto* House=Node(WorldRoot,A);
+ auto Part=[&](const TCHAR* Name,FVector P,FRotator R,FVector Scale,USceneComponent* Parent=nullptr){
+  FString Path=FString::Printf(TEXT("/Game/Modular_Rural_Cabin/Meshes/%s"),Name);
+  auto* Asset=LoadObject<UStaticMesh>(nullptr,*Path);
+  checkf(Asset,TEXT("Missing cabin module %s"),Name);
+  auto* M=NewObject<UStaticMeshComponent>(this);
+  M->SetupAttachment(Parent?Parent:House);
+  M->SetStaticMesh(Asset);
+  M->SetRelativeTransform(FTransform(R,P,Scale));
+  M->SetCollisionEnabled(ECollisionEnabled::NoCollision); // Movement and shots use Clear().
+  M->RegisterComponent();
+  return M;
  };
- Solid({0,0,(H+300)*.5},{1400,1400,H-300.},Color);
- Piece(WorldRoot,A+FVector(0,0,298),{1380,1380,5},0x867969);
- Piece(WorldRoot,A+FVector(0,0,1),{1370,1370,2},0x785641);
+ auto Block=[&](FVector Offset,FVector Size){Blocks.Add(FBox(A+Offset-Size*.5,A+Offset+Size*.5));};
+ auto Timber=[&](FVector P,FVector Size){
+  auto* M=Piece(House,P,Size,Color);
+  M->SetMaterial(0,Finish(M,0x92755c,TEXT("Walnut"),.82f,4,4));
+ };
+ Timber({0,0,0},{1380,1380,3});
+ Timber({0,0,299},{1380,1380,6});
+ Block({0,0,300},{1400,1400,10});
+ const TCHAR* Paint[]={TEXT("Wood_Planks_Painted_Red"),TEXT("Wood_Planks_Painted_Blue"),TEXT("Wood_Planks_Painted_Green"),TEXT("Wood_Planks_Painted")};
+ auto* Siding=LoadObject<UMaterialInterface>(nullptr,*FString::Printf(TEXT("/Game/Modular_Rural_Cabin/Materials/Instances/%s"),Paint[(Type+Type/4)%4]));
+ const double Rise=H>=1200?1.82:1.55;
+ const double Peak=300+174*Rise;
+ double FlueX=Type%2?354.:-354.;
+ Part(TEXT("Props/Metal_Chimney_1"),{FlueX,-264,Peak-76},{0,0,0},{1.6,1.6,1.65});
+ Piece(House,{FlueX,-264,Peak+140},{57,54,10},0xe3ecf2,1);
+ for(int I=-1;I<=1;I++){
+  Part(I<0?TEXT("Modular/Roof_End_Left_4m"):I>0?TEXT("Modular/Roof_End_Right_4m"):TEXT("Modular/Roof_4m"),{I*460.,0,300},{0,0,0},{1.15,3.45,Rise});
+ }
  for(int S:{-1,1}){
-  Piece(WorldRoot,A+FVector(0,S*730,0),{1230,170,102},0xdce7f1,1);
-  Solid({0,S*688.,150},{1400,24,300},Color);
-  FVector Center=A+FVector(S*688,0,0);
-  auto* Pivot=Node(WorldRoot,Center-FVector(0,86,0));
-  Doors.Add({Pivot,Center,S});
-  Piece(Pivot,{0,86,118},{10,172,236},0x785641);
-  for(int Y:{9,163})Piece(Pivot,{0,double(Y),118},{14,11,236},0x48342c);
-  for(int Z:{15,106,223})Piece(Pivot,{0,86,double(Z)},{14,172,11},0x47312a);
-  for(int Face:{-1,1}){
-   Piece(Pivot,{Face*9.,148,101},{9,23,5},0xb59a69,1);
-   Piece(Pivot,{Face*6.,86,164},{4,101,70},0x294253);
-   Piece(Pivot,{Face*9.,86,164},{4,6,74},0x503b30);
-  }
-  Solid({S*688.,0,268},{24,184,64},Color);
-  for(int Side:{-1,1}){
-   Solid({S*688.,Side*396.,150},{24,608,300},Color);
-   Piece(WorldRoot,A+FVector(S*700,Side*94,120),{32,13,240},0x49332b);
-   Piece(WorldRoot,A+FVector(S*707,Side*398,33),{18,602,66},0x48535a);
-   for(int W:{180,480}){
-    Piece(WorldRoot,A+FVector(S*711,Side*W,180),{10,7,140},0x756252);
-    Piece(WorldRoot,A+FVector(S*715,Side*W,111),{32,170,9},0xd2e1ea,1);
+  for(int I=-1;I<=1;I++){
+   auto Wall=[&](const TCHAR* Name,FVector P,double Yaw){
+    auto* M=Part(Name,P,{0,Yaw,0},{1,1.15,1});
+    for(int Slot=0;Slot<M->GetNumMaterials();Slot++){
+     auto* Mat=M->GetMaterial(Slot);
+     if(Mat&&Siding&&Mat->GetName()==TEXT("Wood_Planks_Painted"))M->SetMaterial(Slot,Siding);
+    }
+   };
+   Wall(I?TEXT("Modular/Wall_Window_4m"):TEXT("Modular/Wall_Door_4m"),{S*688.,I*460.,0},S>0?0:180);
+   Wall((Type+I+S)%3?TEXT("Modular/Wall_Window_4m"):TEXT("Modular/Wall_4m"),{I*460.,S*688.,0},S*90.);
+   if(I&&(Type+I+S)%3){
+    Piece(House,{I*460.,S*703.,96},{142,32,12},0xe1eaf2,1);
+    if((Type/2+I+S)%2)for(int J:{-1,1})
+     Part(TEXT("Props/Old_Planks_Plank_1"),{I*460.,S*714.,171+J*23.},{J*14.,90,90},{1.13,3,1});
    }
-   Piece(WorldRoot,A+FVector(S*724,Side*452,3),{162,460,74},0xd8e7f2,1);
   }
-  Piece(WorldRoot,A+FVector(S*754,0,252),{164,272,18},0x453731);
-  Piece(WorldRoot,A+FVector(S*760,0,265),{192,311,34},0xe4eff7,1);
-  Piece(WorldRoot,A+FVector(S*706,0,310),{31,1440,23},0x4c4945);
-  Solid({S*330.,S*320.,44},{196,85,88},0x6a4832);
-  Piece(WorldRoot,A+FVector(S*330,S*320,92),{210,98,10},0x996c49);
-  Solid({S*505.,-S*540.,84},{82,213,168},0x49372c);
-  for(int Z:{55,108,160})Piece(WorldRoot,A+FVector(S*455,-S*540,Z),{26,215,7},0xaa7b50);
-  Solid({0,S*480.,150},{19,390,300},0x66564c);
+  Block({0,S*688.,150},{1400,24,300});
+  // The roof end modules have exposed rafters. Close the attic with weathered boards.
+  constexpr int Courses=14;
+  const double Course=(Peak-300)/Courses;
+  for(int Row=0;Row<Courses;Row++){
+   double Width=688.*(Courses-Row)/Courses;
+   double Z=300+Course*(Row+.5);
+   for(int Half:{-1,1})
+    Part(TEXT("Props/Old_Planks_Plank_1"),{S*686.,Half*Width*.5,Z},
+     {0,90,90},{(Width+4)/151.,(Course+4)/7.4,2});
+   Block({S*686.,0,Z},{12,Width*2,Course});
+  }
+  Part(TEXT("Props/Old_Planks_Plank_1"),{S*694.,0,(Peak+300)*.5},{90,0,0},{(Peak-300)/152.,2.2,2});
+  for(int T:{-1,1}){
+   Block({S*688.,T*379.,150},{24,642,300});
+   Piece(House,{S*720.,T*450.,0},{144,454,76},0xd8e7f2,1);
+   Piece(House,{S*703.,T*460.,96},{32,142,12},0xdce9ee,1);
+  }
+  Block({S*688.,0,264},{24,116,72});
+  FVector Center=A+FVector(S*688.,0,0);
+  auto* Pivot=Node(WorldRoot,Center-FVector(0,58,0));
+  Doors.Add({Pivot,Center,S,0,false,116,232});
+  Part(TEXT("Modular/Door_01"),{0,1,107},{0,180,0},{1,1.19,1.03},Pivot);
+  Lamp({S*582.,0,205},420,460,{.53f,.7f,1});
+  Piece(House,{S*702.,101,197},{15,15,32},Type%4==0?0xfaac68:0xccbf91,2);
+  if((Type+S)%3){
+   int Side=Type%2?1:-1;
+   for(int J:{-1,1})
+    Part(TEXT("Props/Old_Planks_Plank_1"),{S*714.,Side*460.,167.+J*26.},{J*18.,0,90},{1.14,2.7,1});
+  }
+  if(Type%4==0){
+   Piece(House,{S*704.,-104,196},{8,47,13},0xb53628);
+   Piece(House,{S*704.,-104,196},{8,13,47},0xb53628);
+  }
+  // Taper the snow at the eaves and leave a lip over the metal roof.
+  auto* Slope=Node(House,{0,0,Peak+6});
+  double Drop=203*Rise;
+  double Span=FMath::Sqrt(822.*822.+Drop*Drop);
+  Slope->SetRelativeRotation({-FMath::RadiansToDegrees(FMath::Atan2(Drop,822.)),S*90.,0});
+  Loft(Slope,{{-12,0,0,768,9},{12,0,0,785,24},{258,0,2,782,21},{Span-93,0,0,779,30},{Span-8,0,0,787,24},{Span+9,0,-6,775,9}},0xe5edf6,TEXT("Snowpack"),.076,.93f);
+  for(int K=0;K<17;K++){
+   double L=17.+(Type*41+K*73)%52;
+   Piece(House,{-669.+K*81+16*FMath::Sin(double(Type+K)),S*819.,Peak-Drop-L*.5},{8,8,L},0x9caec0,3)->SetRelativeRotation({180,0,0});
+  }
+  Piece(House,{0,S*708.,0},{1210,156,91},0xdce7f1,1);
+  Part(TEXT("Props/Wooden_Table_Small"),{S*330.,S*320.,0},{0,90,0},{1.2,1.7,1.15});
+  Block({S*330.,S*320.,48},{196,85,96});
+  Part(TEXT("Props/Refrigerator_Old"),{S*505.,-S*540.,0},{0,S>0?180.:0.,0},{1,1,1});
+  Block({S*505.,-S*540.,93},{82,82,186});
+  Part(TEXT("Modular/Wall_4m"),{0,S*480.,0},{0,0,0},{1,.975,1});
+  Block({0,S*480.,150},{22,390,300});
   int K=Type%4==0?(S>0?9:10):Type==9&&S>0?8:S>0?4:2;
   auto* Obj=Piece(WorldRoot,A+FVector(S*330,S*320,110),{19,19,27},K==9?0xdc5541:K==10?0x50c4b8:0xb29051,2);
   Items.Add({Obj,K,0});
@@ -130,11 +182,41 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
 }
 
 void AFrostPawn::VerifyWorld(){
+ if(HudCheck){
+  auto Snap=[&](const TCHAR* Name){FScreenshotRequest::RequestScreenshot(Name,true,false);CheckStage++;};
+  auto KeyT=[&](EInputEvent Event){
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::T,Event,FPlatformTime::Cycles64()));CheckStage++;
+  };
+  if(CheckStage==0){SetActorLocation({0,-780,0});Yaw=90;CheckStage++;}
+  else if(CheckStage==1&&Game.Time>2)Snap(TEXT("FrostCalm.png"));
+  else if(CheckStage==2&&Game.Time>2.4f){Game.Heat=31;Game.Hp=79;Game.Fire();CheckStage++;}
+  else if(CheckStage==3&&Game.Time>3.1f)Snap(TEXT("FrostCold.png"));
+  else if(CheckStage==4&&Game.Time>3.5f){Game.Hp=24;Game.Virus=20;Game.StartReload();CheckStage++;}
+  else if(CheckStage==5&&Game.Time>4)Snap(TEXT("FrostCritical.png"));
+  else if(CheckStage==6&&Game.Time>5.1f)KeyT(IE_Pressed);
+  else if(CheckStage==7&&Game.Time>5.3f)KeyT(IE_Released);
+  else if(CheckStage==8&&Game.Time>6.5f){
+   UE_LOG(LogTemp,Display,TEXT("M37 watch=%.2f HP=%.0f cold=%.0f virus=%.0f chambers=%d/%d"),WatchBlend,Game.Hp,Game.Heat,Game.Virus,Game.Barrel[0],Game.Barrel[1]);
+   Snap(TEXT("FrostWatch.png"));
+  }else if(CheckStage==9&&Game.Time>8.6f){SetActorLocation({710,1200,0});CheckStage++;}
+  else if(CheckStage==10&&Game.Time>9.6f)Snap(TEXT("FrostInside.png"));
+  else if(CheckStage==11&&Game.Time>10.2f){SetActorLocation({0,-780,0});Yaw=90;Shoot();CheckStage++;}
+  else if(CheckStage==12&&ShotAge>.035f)Snap(TEXT("RomeroFire.png"));
+  else if(CheckStage==13&&Game.Time>11.1f){Shoot();CheckStage++;}
+  else if(CheckStage==14&&Game.Time>11.7f){ensureAlways(Game.Barrel[0]==2&&Game.Barrel[1]==2);Game.StartReload();CheckStage++;}
+  else if(CheckStage==15&&Game.Time>12.17f)Snap(TEXT("RomeroFirst.png"));
+  else if(CheckStage==16&&Game.Time>12.76f)Snap(TEXT("RomeroSecond.png"));
+  else if(CheckStage==17&&Game.Time>13.7f){
+   UE_LOG(LogTemp,Display,TEXT("M37 Romero both ready=%d/%d reserve=%d"),Game.Ready(0),Game.Ready(1),Game.Ammo);
+   CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));CheckStage++;
+  }
+  return;
+ }
  auto ReloadKey=[this](EInputEvent Event){
   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::R,Event,FPlatformTime::Cycles64()));
  };
  if(CheckStage==0){
-  int Passed=0,Closed=0;
+  int Passed=0,Closed=0,LootRoutes=0,WalkerRoutes=0;
   for(auto& Door:Doors){
    FVector V(120,0,120),C=Door.Center+FVector(0,0,120);
    if(!Clear(C-V,C+V)&&!Clear(C-FVector(120,0,0),C+FVector(120,0,0)))Closed++;
@@ -144,6 +226,22 @@ void AFrostPawn::VerifyWorld(){
   for(int I=-2;I<2;I++)for(int J=-2;J<2;J++)for(int S:{-1,1}){
    FVector A(I*2400+1200,J*2400+1200,0),B=A+FVector(S*860,0,0);
    bool OK=Clear(B,A,36)&&Clear(B,A,32)&&Indoors(A)&&!Indoors(B);
+   for(float Radius:{32.f,32.f*1.12f}){
+    FVector From=B;
+    for(int Step=1;Step<=43;Step++){
+     FVector To=B-FVector(S*20*Step,0,0);
+     if(!Clear(From,To,Radius))break;
+     From=To;
+    }
+    if(From.Equals(A))WalkerRoutes++;
+   }
+   FVector Reach=A+FVector(S*330,S*185,0);
+   FVector Target=A+FVector(S*330,S*320,110);
+   for(const auto& Item:Items){
+    if(Item.Root->GetComponentLocation().Equals(Target,1.)&&Clear(A,Reach,36)
+       &&Clear(Reach+FVector(0,0,110),Target+FVector(0,0,15))
+       &&FVector::Dist(Reach,Target)<260){LootRoutes++;break;}
+   }
    for(int Y:{0,160}){
     FVector V(0,Y,140);
     OK&=Clear(B+V,A+V)==(Y==0);
@@ -151,7 +249,17 @@ void AFrostPawn::VerifyWorld(){
    if(OK&&!Clear(B+FVector(0,160,0),A+FVector(0,160,0),36))Passed++;
   }
   UE_LOG(LogTemp,Display,TEXT("M37 doors + walls + shots: %d/32"),Passed);
-  UE_LOG(LogTemp,Display,TEXT("M37 closed doors: %d/32"),Closed);
+  UE_LOG(LogTemp,Display,TEXT("M37 cabin loot=%d/32 walker paths=%d/64"),LootRoutes,WalkerRoutes);
+  ensureAlways(LootRoutes==32&&WalkerRoutes==64);
+  int Entered=0;
+  for(auto A:Ruins){
+   FVector B=A-FVector(175,0,0),C=A+FVector(210,0,0);
+   if(Clear(B,C,36)&&Clear(C,C+FVector(0,200,0),36)&&Indoors(C)&&!Indoors(B)
+      &&!Clear(B+FVector(0,-95,120),C+FVector(0,-95,120)))Entered++;
+  }
+  UE_LOG(LogTemp,Display,TEXT("M37 closed doors: %d/%d ruins=%d/%d"),Closed,Doors.Num(),Entered,Ruins.Num());
+  ensureAlways(Closed==40&&Entered==8&&Passed==32);
+  ensureAlways(Clear({4900,0,0},{11950,0,0},36)&&!Clear({11950,0,0},{12001,0,0},36));
   for(auto& Door:Doors)Door.Open=Door.Center.Y==1200&&Door.Center.X>0&&Door.Center.X<2000;
   DoorStep(1);
   CheckStage++;
@@ -275,6 +383,52 @@ void AFrostPawn::VerifyWorld(){
   UE_LOG(LogTemp,Display,TEXT("M37 test strike hp=%.0f frost=%.0f virus=%.0f speed=%.1f"),Game.Hp,Game.Frostbite,Game.Virus,Game.Speed(false,false));
   Friendly=true;CheckStage++;
  }else if(CheckStage==128&&Game.Time>36.9f){
+  if(Ruins.Num()){
+   Game.Frostbite=0;Game.Hp=100;NoticeTime=0;
+   SetActorLocation(Ruins[0]+FVector(-1340,-780,0));Yaw=24;Pitch=6;CheckStage++;
+  }else CheckStage=132;
+ }else if(CheckStage==129&&Game.Time>38.6f){
+  FScreenshotRequest::RequestScreenshot(TEXT("Abandoned.png"),true,false);CheckStage++;
+ }else if(CheckStage==130&&Game.Time>39.2f){
+  SetActorLocation(Ruins[0]-FVector(155,0,0));Yaw=0;Pitch=0;UseDoor(true);CheckStage++;
+ }else if(CheckStage==131&&Game.Time>40.5f){
+  UE_LOG(LogTemp,Display,TEXT("M37 entry E open=%d"),Clear(GetActorLocation(),Ruins[0]+FVector(205,0,0),36));
+  SetActorLocation(Ruins[0]+FVector(90,-85,0));Yaw=10;Pitch=-6;CheckStage++;
+ }else if(CheckStage==132&&Game.Time>42.f){
+  FScreenshotRequest::RequestScreenshot(TEXT("RuinInterior.png"),true,false);CheckStage++;
+ }else if(CheckStage==133&&Game.Time>42.6f){
+  SetActorLocation({-235,170,0});Yaw=36;Pitch=7;CheckStage++;
+ }else if(CheckStage==134&&Game.Time>44.6f){
+  FScreenshotRequest::RequestScreenshot(TEXT("CabinFront.png"),true,false);CheckStage++;
+ }else if(CheckStage==135&&Game.Time>45.2f){
+  SetActorLocation({0,1200,0});Yaw=0;Pitch=6;CheckStage++;
+ }else if(CheckStage==136&&Game.Time>47.2f){
+  FScreenshotRequest::RequestScreenshot(TEXT("CabinDoor.png"),true,false);CheckStage++;
+ }else if(CheckStage==137&&Game.Time>47.9f){
+  // Isolate one real actor of each size for the final automated pursuit test.
+  auto Crowd=MoveTemp(Enemies);
+  const bool Passive=Friendly;
+  Friendly=false;
+  SetActorLocation({985,1200,0});
+  int Entered=0;
+  for(bool Icy:{false,true}){
+   auto* Sample=Crowd.FindByPredicate([Icy](const FFrostEnemy& E){return E.Icy==Icy&&E.Health>0;});
+   if(!Sample)continue;
+   auto Start=Sample->Root->GetComponentTransform();
+   auto& Walker=Enemies.Add_GetRef(*Sample);
+   Walker.Root->SetWorldLocation({285,1200,0});
+   Walker.Attack=30;
+   Walker.Memory=0;
+   for(int Step=0;Step<180;Step++)UpdateEnemies(1.f/30);
+   FVector End=Walker.Root->GetComponentLocation();
+   if(Indoors(End)&&End.X>740&&End.X<900)Entered++;
+   Walker.Root->SetWorldTransform(Start);
+   Enemies.Reset();
+  }
+  Friendly=Passive;
+  Enemies=MoveTemp(Crowd);
+  UE_LOG(LogTemp,Display,TEXT("M37 cabin pursuit through doorway=%d/2"),Entered);
+  ensureAlways(Entered==2);
   CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));CheckStage++;
  }else if(CheckStage>=7&&CheckStage<100&&Game.Time>10){
   struct FStroke{float At;FKey Key;bool Down;};

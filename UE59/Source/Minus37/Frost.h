@@ -10,6 +10,7 @@
 class UCameraComponent;
 class UProceduralMeshComponent;
 class UDirectionalLightComponent;
+class UFrostlineWidget;
 struct FFrostEnemy {
  bool Icy=false;
  double Scale()const{return Icy?1.12:1.;}
@@ -25,6 +26,7 @@ struct FWinterDoor {
  int Side;
  float Fraction=0;
  bool Open=false;
+ double Width=172,Height=236;
 };
 struct FFrostItem {USceneComponent* Root; int Kind; float Fuel;};
 UCLASS()
@@ -38,6 +40,10 @@ class AFrostHUD : public AHUD {
  GENERATED_BODY()
 public:
  virtual void DrawHUD() override;
+ virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+ UPROPERTY(Transient)
+ TObjectPtr<UFrostlineWidget> Overlay;
+ void Dial(class AFrostPawn* P,float ScreenWidth);
  double SampleStart=0;
  int32 SampleFrames=0,DisplayedFPS=-1;
  UPROPERTY(Transient)
@@ -52,8 +58,11 @@ public:
  virtual void Tick(float D) override;
  FWinterRules Game;
  bool Menu=false,Low=false,CheckRun=false,InputReady=false;
- bool Friendly=true;
- bool ShowFPS=true;
+ bool Friendly=true,HudCheck=false;
+ bool ShowFPS=false,PinCritical=true,Inspect=false;
+ float HudScale=1,WatchBlend=0,CheckUntil=-1;
+ USceneComponent* Watch=nullptr;
+ void MakeWatch();
  TArray<FWinterDoor> Doors;
  USceneComponent *Sidearm=nullptr,*Slide=nullptr,*Mag=nullptr,*SmokeStick=nullptr,*Spark=nullptr,*MovingItem=nullptr;
  struct FDrop{FVector P,V;float Life;};
@@ -68,9 +77,9 @@ public:
  TMap<FName,TObjectPtr<UTexture2D>> DetailMaps;
  UMaterialInstanceDynamic* Finish(UPrimitiveComponent* Mesh,uint32 Tint,FName Map,float Rough,float U=1,float V=1);
  USceneComponent* Loft(USceneComponent* Parent,std::initializer_list<FSlice> Path,uint32 Tint,FName Map,double Power=.75,float Rough=.65f);
- void Handset();
+ void Handset(); void LoadRomero(); float Motion[3][111][7]={}; float ShotAge=5; int ShotSide=0;
  void Grip(float D,double Reach,double Lift);
- USceneComponent *Sleeve=nullptr,*Knuckles[4]={},*Joint[4]={},*Thumb=nullptr;
+ USceneComponent *Sleeve=nullptr,*Knuckles[4]={},*Joint[4]={},*Tips[4]={},*Thumb=nullptr;
  float Sight=0,Bend=0,Gait=0,Stride=0;
  void Animate(float D,bool Aim,float Kick);
  void DoorStep(float D);
@@ -103,6 +112,9 @@ public:
  void Outfit();
  void PoseEnemy(FFrostEnemy& E,int Index);
  void City();
+ void Outskirts();
+ TArray<FVector> Ruins;
+ TArray<FVector> StreetTrees;
  void SpawnMob(FVector Pos,bool Icy=false);
  void FirePit(FVector Pos,bool Stove);
  void Noise(float Radius);
