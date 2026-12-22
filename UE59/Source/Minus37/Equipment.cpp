@@ -6,7 +6,12 @@
 
 bool AFrostPawn::UseDoor(bool Tap){
  FVector P=GetActorLocation();
- for(auto& Gate:MillGates){
+ if(DistrictOwner().PassArm&&FMath::Abs(P.X+32800)<230&&FMath::Abs(P.Y)<245){
+  Hint=DistrictOwner().PassOpen?TEXT("E   Опустить шлагбаум"):TEXT("E   Поднять шлагбаум");
+  if(Tap){DistrictOwner().PassOpen=!DistrictOwner().PassOpen;if(Coop && DistrictOwner().PassOpen)DistrictOwner().Session.Flags.AddUnique(TEXT("CheckpointOpened"));Sound(120,.6f);Noise(900);}
+  return true;
+ }
+ for(auto& Gate:DistrictOwner().MillGates){
   const FVector Offset=Gate.Center-P;
   if(FMath::Abs(Offset.X)>180 || FMath::Abs(Offset.Y)>220)continue;
   Hint=Gate.Open?TEXT("E   Закрыть ворота"):TEXT("E   Открыть ворота");
@@ -17,13 +22,14 @@ bool AFrostPawn::UseDoor(bool Tap){
   }
   return true;
  }
- for(auto& Door:Doors){
+ for(auto& Door:DistrictOwner().Doors){
   FVector Offset=Door.Center-P;
   if(Offset.Size2D()>210||FMath::Abs(Offset.Y)>118)continue;
   if(Offset.Size2D()>75&&FVector::DotProduct(GetActorForwardVector(),Offset.GetSafeNormal())<.35)continue;
   Hint=Door.Open?TEXT("E   Закрыть дверь"):TEXT("E   Открыть дверь");
   if(Tap){
    Door.Open=!Door.Open;
+   if(Coop && Door.Open)DistrictOwner().Session.Flags.AddUnique(TEXT("FirstDoorOpened"));
    Sound(155,.32f);Noise(900);
   }
   return true;
@@ -31,6 +37,12 @@ bool AFrostPawn::UseDoor(bool Tap){
  return false;
 }
 void AFrostPawn::DoorStep(float D){
+ if(PassArm){
+  const FVector Pos=GetActorLocation();
+  if(PassOpen||FMath::Abs(Pos.X+32800)>66||FMath::Abs(Pos.Y)>200)
+   PassLift=FMath::FInterpConstantTo(PassLift,PassOpen?1.f:0.f,D,.68f);
+  PassArm->SetRelativeRotation({0,0,-85.*FMath::SmoothStep(0.f,1.f,PassLift)});
+ }
  for(auto& Gate:MillGates){
   const float Next=FMath::FInterpConstantTo(Gate.Slide,Gate.Open?380.f:0.f,D,215.f);
   if(Next==Gate.Slide)continue;

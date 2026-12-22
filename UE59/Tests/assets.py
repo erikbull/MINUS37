@@ -82,3 +82,11 @@ assert (menu/'Checkpoint.png').read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
 pcm=(menu/'Minus37OST.pcm').stat().st_size
 assert pcm % 4 == 0 and 64 < pcm / (44100*4) < 65
 print('PASS: title backdrop and 44.1 kHz stereo OST')
+for name in ('Focus','Open','Back','Start'):
+ audio=(menu/(name+'.pcm')).read_bytes()
+ assert 0<len(audio)<88200 and len(audio)%2==0 and any(audio),name
+for name in ('GolosText','IBMPlexMono-Regular','RussoOne-Regular'):
+ assert (menu/(name+'.ttf')).read_bytes()[:4]==b'\x00\x01\x00\x00'
+ assert (menu/(name.split('-')[0]+'-OFL.txt')).is_file()
+assert (menu/'DossierAtlas.jpg').read_bytes()[:2]==b'\xff\xd8'
+print('PASS: menu sounds, font faces, licenses and dossier atlas')

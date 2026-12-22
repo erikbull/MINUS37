@@ -57,7 +57,8 @@ void AFrostPawn::City(){
    A+=FVector(1200,1200,0);
    int H=300*Random.RandRange(2,5);
    if(J==0||J==-2)Car(A+FVector(-130,-870,0),I%2?0x793f35:0x435762);
-   Cabin(A,H,Wall[Random.RandRange(0,3)],(I+2)*4+J+2);
+   const auto FinishColor=Wall[Random.RandRange(0,3)];
+   if((I+J)%2==0)Cabin(A,H,FinishColor,(I+2)*4+J+2);
    for(int S:{-1,1}){
     FVector Tree=A+FVector(816*S,620*S,0);
     StreetTrees.Add(Tree);
@@ -82,7 +83,7 @@ void AFrostPawn::City(){
  }
  Outskirts();
  SpawnMob({1300,95,0});Noise(1400);
- if(CheckRun||Winter::RifleCache(FMath::RandRange(0,999))){
+ if(HasCache){
   auto* Loot=Node(WorldRoot,{4800,0,12});
   MakeRifle(Loot);Items.Add({Loot,7,0});
  }

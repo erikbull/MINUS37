@@ -6,6 +6,7 @@
 #include "GameFramework/HUD.h"
 #include "HudState.h"
 #include "UI/TitleState.h"
+#include "CoopState.h"
 #include "Frost.generated.h"
 class USoundWaveProcedural;
 class UAudioComponent;
@@ -76,6 +77,11 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<UTexture2D> Checkpoint;
     UPROPERTY(Transient)
+    TObjectPtr<UTexture2D> DossierAtlas;
+    int LastDistrictBlock = -2;
+    float LocationNotice = 0.f;
+    TSharedPtr<const FCompositeFont> LogoFont, MenuUIFont, MenuMonoFont;
+    UPROPERTY(Transient)
     TObjectPtr<USoundWaveProcedural> Theme;
     UPROPERTY(Transient)
     TObjectPtr<UAudioComponent> MusicPlayer;
@@ -132,6 +138,35 @@ public:
  bool AtTitle=false,StartRequested=false;
  void EnterDistrict();
  void RequestNewGame(){StartRequested=true;}
+ bool Coop=false, ResumeCoop=false, HasCache=false, Joined=false;
+ float RescueLeft=0, SyncTime=0, LastPacket=0;
+ int32 Pressed=0, Held=0;
+ FString Member;
+ FCoopWorld Session;
+ TWeakObjectPtr<AFrostPawn> Leader;
+ AFrostPawn& DistrictOwner(){return Leader.IsValid()?*Leader.Get():*this;}
+ TArray<USceneComponent*> PackModels;
+ USceneComponent* Marker=nullptr;
+ bool HasSession() const;
+ bool SaveSession();
+ void InitSession();
+ void RestoreDistrict();
+ void CoopCheck();
+ void StartCoop(bool Resume);
+ bool CoopTick(float D,APlayerController* PC);
+ void RescueStep(float D);
+ bool RescueAction(bool Use);
+ void RefreshPacks();
+ void Capture(FCoopMember& Out) const;
+ void RestoreMember(const FCoopMember& Data);
+ void EndPlay(const EEndPlayReason::Type Reason) override;
+ UFUNCTION(Server,Reliable) void ServerJoin(FGuid Key);
+ UFUNCTION(Server,Unreliable) void ServerMove(int32 Buttons,float Heading,float AimPitch);
+ UFUNCTION(Server,Reliable) void ServerAction(int32 Buttons);
+ UFUNCTION(Client,Reliable) void ClientReady(bool Cache);
+ UFUNCTION(Client,Unreliable) void ClientSync(const TArray<uint8>& Bytes);
+ UFUNCTION(NetMulticast,Unreliable) void MulticastPose(bool Fallen);
+ bool RemoteKey(FKey Key,bool Tap) const;
  void ApplyPreferences(float Master,float Mouse,float Tape);
  float GetVolume()const{return Volume;}
  float GetSensitivity()const{return Sensitivity;}
@@ -186,11 +221,14 @@ public:
  UCameraComponent* Eye=nullptr;
  USceneComponent *WorldRoot=nullptr,*Gun=nullptr,*Barrels=nullptr,*Cases[2]={},*Flare=nullptr;
  UDirectionalLightComponent* Sun=nullptr;
+ TArray<FVector> CabinBases;
  TArray<FBox> Blocks;
  TArray<FFrostEnemy> Enemies;
  TArray<FFrostItem> Items;
  USceneComponent* Dressing=nullptr;
  UProceduralMeshComponent* Coat=nullptr;
+ bool FreeFlight=false;
+ FVector FlightStart=FVector::ZeroVector;
  FVector Travel=FVector::ZeroVector;
  Winter::Jump JumpMotion;
  float ViewAngle=164;
@@ -200,6 +238,14 @@ public:
  void PoseEnemy(FFrostEnemy& E,int Index);
  void City();
  void Valley();
+ void WinterPass();
+ void BuildBypass();
+ static bool OnBypass(double X,double Y,double Margin);
+ static void EnableSnow(UPrimitiveComponent* Surface);
+ float SnowHeight(FVector At,float Base)const;
+ USceneComponent* PassArm=nullptr;
+ bool PassOpen=false;
+ float PassLift=0;
  void FactoryHall();
  float Terrain(double X,double Y)const;
  bool Crossing(double X,double Y)const;
