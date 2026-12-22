@@ -83,7 +83,7 @@ void AFrostPawn::City(){
  }
  Outskirts();
  SpawnMob({1300,95,0});Noise(1400);
- if(CheckRun||Winter::RifleCache(FMath::RandRange(0,999))){
+ if(HasCache){
   auto* Loot=Node(WorldRoot,{4800,0,12});
   MakeRifle(Loot);Items.Add({Loot,7,0});
  }

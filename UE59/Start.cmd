@@ -3,6 +3,7 @@ setlocal
 cd /d "%~dp0"
 set "UE=%UE59_ROOT%"
 if not defined UE for /f "tokens=2,*" %%A in ('reg query "HKLM\SOFTWARE\EpicGames\Unreal Engine\5.9" /v InstalledDirectory 2^>nul') do if "%%A"=="REG_SZ" set "UE=%%B"
+if not defined UE if exist "E:\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" set "UE=E:\UE_5.9"
 if not defined UE set "UE=%ProgramFiles%\Epic Games\UE_5.9"
 if exist "%UE%\Engine\Binaries\Win64\UnrealEditor.exe" goto found
 if /i "%~1"=="--build-only" goto missing

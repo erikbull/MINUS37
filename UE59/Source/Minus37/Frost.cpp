@@ -33,7 +33,7 @@ IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, Minus37, "Minus37");
 
 AFrostMode::AFrostMode(){DefaultPawnClass=AFrostPawn::StaticClass();HUDClass=AFrostHUD::StaticClass();GameStateClass=AValleyWeather::StaticClass();}
 AFrostPawn::AFrostPawn(){
- PrimaryActorTick.bCanEverTick=true;
+ PrimaryActorTick.bCanEverTick=true; bReplicates=true; SetReplicateMovement(true); bAlwaysRelevant=true;
  SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Body")));
  Eye=CreateDefaultSubobject<UCameraComponent>(TEXT("Eyes"));Eye->SetupAttachment(RootComponent);
  Eye->SetRelativeLocation(FVector(0,0,170));
@@ -54,7 +54,13 @@ void AFrostPawn::BeginPlay(){
  GConfig->GetBool(TEXT("Minus37"),TEXT("FPS"),ShowFPS,GGameUserSettingsIni);
  if(HudCheck){ShowFPS=false;HudScale=1;PinCritical=true;}
  const auto* Mode=UGameplayStatics::GetGameMode(this);
- AtTitle=!CheckRun && !FParse::Param(FCommandLine::Get(),TEXT("M37HudShots")) && !(Mode && UGameplayStatics::HasOption(Mode->OptionsString,TEXT("M37Respawn")));
+ Coop=GetNetMode()!=NM_Standalone;
+ if(Coop && (GetNetMode()==NM_Client || !IsLocallyControlled()))return;
+ ResumeCoop=Mode&&UGameplayStatics::HasOption(Mode->OptionsString,TEXT("M37Load"));
+#if !UE_BUILD_SHIPPING
+ if(FParse::Param(FCommandLine::Get(),TEXT("M37CoopCheck"))){Coop=true;CoopCheck();return;}
+#endif
+ AtTitle=!Coop && !CheckRun && !FParse::Param(FCommandLine::Get(),TEXT("M37HudShots")) && !(Mode && UGameplayStatics::HasOption(Mode->OptionsString,TEXT("M37Respawn")));
 #if !UE_BUILD_SHIPPING
  AtTitle|=FParse::Param(FCommandLine::Get(),TEXT("M37MenuCheck"));
 #endif
@@ -63,6 +69,14 @@ void AFrostPawn::BeginPlay(){
 void AFrostPawn::EnterDistrict(){
  if(WorldRoot)return;
  AtTitle=false;
+ if(HasAuthority())InitSession();
+#if !UE_BUILD_SHIPPING
+ if(Coop && FParse::Param(FCommandLine::Get(),TEXT("M37NetCheck"))){
+  WorldRoot=Node(nullptr,FVector::ZeroVector);
+  if(HasAuthority()){Game.Hp=0;RescueStep(1);}
+  return;
+ }
+#endif
  WorldRoot=Node(nullptr,FVector::ZeroVector);City();Valley();Outfit();
  Gun=Node(Eye,{32,15,-14});Barrels=Node(Gun,{5,0,0});
  Flare=Node(Barrels,{27,0,3.33});
@@ -81,5 +95,6 @@ void AFrostPawn::EnterDistrict(){
   Yaw=180;Pitch=2;
   SetActorLocationAndRotation({-30000,0,Terrain(-30000,0)},{0,180,0});
  }
+ if(Coop && HasAuthority())RestoreDistrict();
  if(CheckRun&&!HudCheck)VerifyWorld();
 }

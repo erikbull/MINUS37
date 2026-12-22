@@ -59,7 +59,13 @@ void AFrostHUD::DrawMenu(const AFrostPawn& Player) {
     const float W = Canvas->SizeX, H = Canvas->SizeY;
     DrawRect(PanelInk, 0, 0, W, H);
     const float X = W*.5f-246*Unit, Y = H*.5f-125*Unit;
-    TextAt(Player.Menu ? TEXT("MINUS 37    /    ПАУЗА") : TEXT("ВЫ ПОГИБЛИ"), X, Y, 28, Lamp, false, true);
+    TextAt(Player.Menu ? (Player.Coop ? TEXT("КООПЕРАТИВ    /    МЕНЮ") : TEXT("MINUS 37    /    ПАУЗА")) : (Player.Coop ? TEXT("НУЖНА ПОМОЩЬ") : TEXT("ВЫ ПОГИБЛИ")), X, Y, 28, Lamp, false, true);
+    if (Player.Coop && !Player.Menu) {
+        TextAt(FString::Printf(TEXT("Возвращение через %d с"), FMath::CeilToInt(Player.RescueLeft)), X, Y+68*Unit, 18, PaperWhite);
+        TextAt(TEXT("Товарищ может поднять вас клавишей E"), X, Y+110*Unit, 16, Lamp);
+        TextAt(TEXT("При возвращении вещи останутся здесь"), X, Y+148*Unit, 16, PaperWhite);
+        return;
+    }
     if (!Player.Menu) {
         TextAt(TEXT("R    Начать заново"), X, Y+68*Unit, 18, PaperWhite);
         return;
@@ -70,11 +76,11 @@ void AFrostHUD::DrawMenu(const AFrostPawn& Player) {
            X, Y+108*Unit, 18, PaperWhite);
     TextAt(FString::Printf(TEXT("VHS   PgUp / PgDn   %d%%"), FMath::RoundToInt(Player.VHS*100)),
            X, Y+150*Unit, 16, PaperWhite);
-    TextAt(TEXT("F8    Показать / скрыть FPS"), X, Y+192*Unit, 16, PaperWhite);
+    TextAt(Player.Coop && Player.HasAuthority() ? TEXT("F5    Сохранить мир      F8    FPS") : TEXT("F8    Показать / скрыть FPS"), X, Y+192*Unit, 16, PaperWhite);
     TextAt(TEXT("F6    Сменить HUD     − / +    Размер"), X, Y+226*Unit, 16, PaperWhite);
     if (Player.UseFrostline)
         TextAt(Player.PinCritical ? TEXT("H    Закрепление низкого HP включено") : TEXT("H    Закрепление низкого HP выключено"), X, Y+258*Unit, 16, PaperWhite);
-    TextAt(TEXT("Esc / P    Продолжить      Alt+F4    Выход"), X, Y+248*Unit, 16, Lamp);
+    TextAt(TEXT("Esc / P    Продолжить      Alt+F4    Выход"), X, Y+306*Unit, 16, Lamp);
 }
 
 void AFrostHUD::DrawFrameRate(bool Visible) {
