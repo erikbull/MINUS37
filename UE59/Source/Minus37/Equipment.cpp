@@ -6,7 +6,7 @@
 
 bool AFrostPawn::UseDoor(bool Tap){
  FVector P=GetActorLocation();
- for(auto& Gate:MillGates){
+ for(auto& Gate:DistrictOwner().MillGates){
   const FVector Offset=Gate.Center-P;
   if(FMath::Abs(Offset.X)>180 || FMath::Abs(Offset.Y)>220)continue;
   Hint=Gate.Open?TEXT("E   Закрыть ворота"):TEXT("E   Открыть ворота");
@@ -17,13 +17,14 @@ bool AFrostPawn::UseDoor(bool Tap){
   }
   return true;
  }
- for(auto& Door:Doors){
+ for(auto& Door:DistrictOwner().Doors){
   FVector Offset=Door.Center-P;
   if(Offset.Size2D()>210||FMath::Abs(Offset.Y)>118)continue;
   if(Offset.Size2D()>75&&FVector::DotProduct(GetActorForwardVector(),Offset.GetSafeNormal())<.35)continue;
   Hint=Door.Open?TEXT("E   Закрыть дверь"):TEXT("E   Открыть дверь");
   if(Tap){
    Door.Open=!Door.Open;
+   if(Coop && Door.Open)DistrictOwner().Session.Flags.AddUnique(TEXT("FirstDoorOpened"));
    Sound(155,.32f);Noise(900);
   }
   return true;

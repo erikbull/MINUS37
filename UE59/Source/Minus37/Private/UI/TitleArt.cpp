@@ -169,7 +169,7 @@ void AFrostHUD::PaintTitle()
         if (Title.Screen == Page::Dossier)
             TitleDossier(Alpha, Shift);
     }
-    const TCHAR* Main[] = {TEXT("Новая игра"), TEXT("Досье"), TEXT("Настройки"), TEXT("Выход")};
+    const TCHAR* Main[] = {TEXT("Продолжить кооператив"), TEXT("Создать кооператив"), TEXT("Одиночная игра"), TEXT("Досье"), TEXT("Настройки"), TEXT("Выход")};
     const TCHAR* Notes[] = {TEXT("01    На морозе"), TEXT("02    Заражённые"), TEXT("03    Двустволка")};
     const TCHAR* Controls[] = {TEXT("Общая громкость"), TEXT("Музыка меню"), TEXT("Чувствительность мыши"),
                                TEXT("Эффект VHS")};
@@ -186,7 +186,7 @@ void AFrostHUD::PaintTitle()
     {
         const float Row = 492 + I * 76;
         const auto& Ink = Title.Selection == I ? Gold : Paper;
-        const TCHAR* Label = Home                            ? Main[I]
+        const TCHAR* Label = Home                            ? Main[I + 2 - Title.ExtraRows()]
                              : Settings                      ? Controls[I]
                              : Title.Screen == Page::Dossier ? Notes[I]
                                                              : Exit[I];

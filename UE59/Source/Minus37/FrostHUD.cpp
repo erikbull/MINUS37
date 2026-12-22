@@ -41,6 +41,7 @@ void AFrostHUD::DrawHUD() {
     if (!Player || !Canvas) return;
 
     if(Player->AtTitle){DrawTitle(*Player);return;}
+    if(Player->Coop && !Player->WorldRoot)return;
     Unit = FMath::Max(.5f, FMath::Min(Canvas->SizeX / 1920.f, Canvas->SizeY / 1080.f));
 #if !UE_BUILD_SHIPPING
     if (CaptureIndex >= 0 && DrawCapture()) return;
@@ -81,10 +82,12 @@ void AFrostHUD::DrawHUD() {
                 : FString::Printf(TEXT("СЕВЕРНЫЙ РАЙОН / КВАРТАЛ %02d"), Block + 1);
             const float Alpha = FMath::Clamp(LocationNotice / .6f, 0.f, 1.f);
             TextAt(Zone, 64 * Unit, 64 * Unit, 15, FLinearColor(1.f,.55f,.22f,Alpha));
-            TextAt(TEXT("ГЛАВА 01 / ДО ОТБОЯ"), 64 * Unit, 100 * Unit, 25, FLinearColor(1,1,1,Alpha));
+            TextAt(FString::Printf(TEXT("ГЛАВА %02d / ДО ОТБОЯ"), Player->Session.Chapter), 64 * Unit, 100 * Unit, 25, FLinearColor(1,1,1,Alpha));
             LocationNotice -= GetWorld()->GetDeltaSeconds();
         }
     }
+    if (Player->Coop && Player->NoticeTime>0 && (Player->Menu || Game.Bag || Player->UseFrostline))
+        TextAt(Player->Notice, Canvas->SizeX*.5f, Canvas->SizeY*.85f, 16, FLinearColor(1,.76f,.45f),true);
     DrawFrameRate(Player->ShowFPS);
 }
 

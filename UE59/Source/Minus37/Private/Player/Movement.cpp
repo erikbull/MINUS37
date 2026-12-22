@@ -30,6 +30,7 @@
 #include "Serialization/MemoryReader.h"
 #include "Modules/ModuleManager.h"
 bool AFrostPawn::Clear(FVector A,FVector B,float Pad)const{
+ if(Leader.IsValid())return Leader->Clear(A,B,Pad);
  for(const auto& Gate:MillGates){
   const FVector P=Gate.Center+FVector(Gate.Slide,0,223);
   const FVector Half(180,12,223);
@@ -51,9 +52,13 @@ bool AFrostPawn::Clear(FVector A,FVector B,float Pad)const{
  return true;
 }
 void AFrostPawn::Tick(float D){
- Super::Tick(D);if(AtTitle){if(StartRequested)EnterDistrict();return;}auto* PC=Cast<APlayerController>(GetController());if(!PC)return;
+ Super::Tick(D);if(AtTitle){if(StartRequested)EnterDistrict();return;}auto* PC=Cast<APlayerController>(GetController());if(Coop && CoopTick(D,PC))return;
+ if(Coop && !Gun)return;
+ if(!PC)return;
  if(!InputReady&&PC->PlayerInput){PC->SetInputMode(FInputModeGameOnly());InputReady=true;}
- D=FMath::Min(D,.08f);InputStep(D,PC);if(Menu||Game.Hp<=0)return;
+ D=FMath::Min(D,.08f);
+ if(HasAuthority())InputStep(D,PC);
+ if(!Coop && (Menu||Game.Hp<=0))return;
  bool Hot=false;Hit-=D;NoticeTime-=D;
  if(CheckRun)VerifyWorld();
  const FVector Origin=GetActorLocation();
@@ -86,10 +91,11 @@ void AFrostPawn::Tick(float D){
  }
  float Before=Game.Reload;
  int Shells=Game.Ammo;
- Game.Step(D,Hot);
+ if(HasAuthority() && Game.Hp>0)Game.Step(D,Hot);
  if(Game.Ammo<Shells)Sound(920,.12f);
  if(Before>0&&!Game.Reload)Sound(460,.15f);
- UpdateEnemies(D);Sun->SetIntensity((.32f+Game.Day()*3.5f)*Sky.Light);
+ if(HasAuthority())UpdateEnemies(D);
+ Sun->SetIntensity((.32f+Game.Day()*3.5f)*Sky.Light);
  // Keep virtual shadow pages reusable until the sun moves 0.05 degrees.
  const double Elevation=FMath::GridSnap(-4.-Game.Day()*19,.05);
  if(FMath::Abs(Sun->GetComponentRotation().Pitch-Elevation)>.001)

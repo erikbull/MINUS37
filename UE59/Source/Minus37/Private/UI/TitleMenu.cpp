@@ -22,6 +22,8 @@ void AFrostHUD::DrawTitle(AFrostPawn& Player)
     if (!InitializedTitle)
     {
         InitializedTitle = true;
+        Title.CoopEnabled = !FParse::Param(FCommandLine::Get(), TEXT("M37MenuCheck"));
+        Title.CanResume = Title.CoopEnabled && Player.HasSession();
         const FString ResourcePath = FPaths::ProjectContentDir() / TEXT("Runtime/Menu");
         Checkpoint = FImageUtils::ImportFileAsTexture2D(ResourcePath / TEXT("Checkpoint.png"));
         const FString DossierPath = ResourcePath / TEXT("DossierAtlas.jpg");
@@ -84,6 +86,8 @@ void AFrostHUD::DrawTitle(AFrostPawn& Player)
         PC->FlushPressedKeys();
         if (Quitting)
             UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false);
+        else if (Title.Selection < Title.ExtraRows())
+            Player.StartCoop(Title.CanResume && Title.Selection == 0);
         else
             Player.RequestNewGame();
     }
@@ -103,7 +107,7 @@ void AFrostHUD::TitleCommand(Cue Sound, AFrostPawn& Player)
         if (MenuFrame >= 0)
             return;
 #endif
-        if (Sound == Cue::Back && Title.Selection == 2)
+        if (Sound == Cue::Back && Title.Selection == 2 + Title.ExtraRows())
         {
             GConfig->SetFloat(TEXT("Minus37"), TEXT("TitleMusic"), Options[1], GGameUserSettingsIni);
             Player.ApplyPreferences(Options[0], Options[2], Options[3]);

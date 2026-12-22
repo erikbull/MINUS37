@@ -6,6 +6,7 @@
 #include "GameFramework/HUD.h"
 #include "HudState.h"
 #include "UI/TitleState.h"
+#include "CoopState.h"
 #include "Frost.generated.h"
 class USoundWaveProcedural;
 class UAudioComponent;
@@ -137,6 +138,35 @@ public:
  bool AtTitle=false,StartRequested=false;
  void EnterDistrict();
  void RequestNewGame(){StartRequested=true;}
+ bool Coop=false, ResumeCoop=false, HasCache=false, Joined=false;
+ float RescueLeft=0, SyncTime=0, LastPacket=0;
+ int32 Pressed=0, Held=0;
+ FString Member;
+ FCoopWorld Session;
+ TWeakObjectPtr<AFrostPawn> Leader;
+ AFrostPawn& DistrictOwner(){return Leader.IsValid()?*Leader.Get():*this;}
+ TArray<USceneComponent*> PackModels;
+ USceneComponent* Marker=nullptr;
+ bool HasSession() const;
+ bool SaveSession();
+ void InitSession();
+ void RestoreDistrict();
+ void CoopCheck();
+ void StartCoop(bool Resume);
+ bool CoopTick(float D,APlayerController* PC);
+ void RescueStep(float D);
+ bool RescueAction(bool Use);
+ void RefreshPacks();
+ void Capture(FCoopMember& Out) const;
+ void RestoreMember(const FCoopMember& Data);
+ void EndPlay(const EEndPlayReason::Type Reason) override;
+ UFUNCTION(Server,Reliable) void ServerJoin(FGuid Key);
+ UFUNCTION(Server,Unreliable) void ServerMove(int32 Buttons,float Heading,float AimPitch);
+ UFUNCTION(Server,Reliable) void ServerAction(int32 Buttons);
+ UFUNCTION(Client,Reliable) void ClientReady(bool Cache);
+ UFUNCTION(Client,Unreliable) void ClientSync(const TArray<uint8>& Bytes);
+ UFUNCTION(NetMulticast,Unreliable) void MulticastPose(bool Fallen);
+ bool RemoteKey(FKey Key,bool Tap) const;
  void ApplyPreferences(float Master,float Mouse,float Tape);
  float GetVolume()const{return Volume;}
  float GetSensitivity()const{return Sensitivity;}
