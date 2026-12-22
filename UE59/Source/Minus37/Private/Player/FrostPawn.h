@@ -24,6 +24,9 @@ public:
     virtual void BeginPlay() override;
     virtual void Tick(float D) override;
 
+    bool IsAtTitle() const { return AtTitle; }
+    void RequestNewGame() { StartRequested = true; }
+    void ApplyPreferences(float Master, float Mouse, float Tape);
     // Read-only state for the HUD. Player code has no UI dependency.
     const FWinterRules& GetGame() const { return Game; }
     bool IsCrouching() const { return Low; }
@@ -39,6 +42,9 @@ public:
     float GetSmokingTime() const { return Smoking; }
 
 private:
+    void EnterDistrict();
+    bool StartRequested = false;
+    bool AtTitle = false;
     FWinterRules Game;
     void AdvanceRules(float D, bool Hot);
 

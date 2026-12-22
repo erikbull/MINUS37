@@ -13,10 +13,7 @@ void AFrostPawn::InputStep(float D, APlayerController* PC)
     if (Tap(EKeys::Escape) || Tap(EKeys::P))
     {
         Menu = !Menu;
-        GConfig->SetFloat(TEXT("Minus37"), TEXT("TapeMix"), VHS, GGameUserSettingsIni);
-        GConfig->SetFloat(TEXT("Minus37"), TEXT("Volume"), Volume, GGameUserSettingsIni);
-        GConfig->SetFloat(TEXT("Minus37"), TEXT("Mouse"), Sensitivity, GGameUserSettingsIni);
-        GConfig->Flush(false, GGameUserSettingsIni);
+        ApplyPreferences(Volume, Sensitivity, VHS);
     }
     if (Menu)
     {
@@ -28,7 +25,7 @@ void AFrostPawn::InputStep(float D, APlayerController* PC)
     if (Game.Hp <= 0)
     {
         if (Tap(EKeys::R))
-            UGameplayStatics::OpenLevel(this, FName(TEXT("/Engine/Maps/Entry")));
+            UGameplayStatics::OpenLevel(this, FName(TEXT("/Engine/Maps/Entry")), true, TEXT("M37Respawn"));
         return;
     }
     MovePlayer(D, PC);
@@ -82,4 +79,15 @@ void AFrostPawn::InputStep(float D, APlayerController* PC)
         Notify(!Game.Cigs ? TEXT("Нет сигарет") : !Game.Lighters ? TEXT("Нужна зажигалка") : TEXT("Сейчас нельзя"));
     }
     Interact(GetActorLocation(), Tap(EKeys::E), Tap(EKeys::G));
+}
+
+void AFrostPawn::ApplyPreferences(float Master, float Mouse, float Tape)
+{
+    Volume = Master;
+    Sensitivity = Mouse;
+    VHS = Tape;
+    GConfig->SetFloat(TEXT("Minus37"), TEXT("TapeMix"), VHS, GGameUserSettingsIni);
+    GConfig->SetFloat(TEXT("Minus37"), TEXT("Volume"), Volume, GGameUserSettingsIni);
+    GConfig->SetFloat(TEXT("Minus37"), TEXT("Mouse"), Sensitivity, GGameUserSettingsIni);
+    GConfig->Flush(false, GGameUserSettingsIni);
 }

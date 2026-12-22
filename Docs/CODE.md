@@ -15,6 +15,7 @@
 | Город, интерьер, снег и препятствия | [World](../UE59/Source/Minus37/Private/World), [WorldGeometry.cpp](../UE59/Source/Minus37/Private/World/WorldGeometry.cpp) |
 | Персонажи, меши и материалы | [Rendering](../UE59/Source/Minus37/Private/Rendering), [Hands.cpp](../UE59/Source/Minus37/Private/Player/Hands.cpp) |
 | Свет, постобработка и звук | [Environment.cpp](../UE59/Source/Minus37/Private/Lighting/Environment.cpp), [Sound.cpp](../UE59/Source/Minus37/Private/Audio/Sound.cpp) |
+| Стартовое меню и OST | [Управление и структура меню](START_MENU.md) |
 | HUD, пауза и карманы | [FrostHUD.cpp](../UE59/Source/Minus37/Private/UI/FrostHUD.cpp), [HudPanels.cpp](../UE59/Source/Minus37/Private/UI/HudPanels.cpp), [описание эффектов](HUD.md) |
 | Проверка игры и съёмка HUD | [WorldCheck.cpp](../UE59/Source/Minus37/Private/Developer/WorldCheck.cpp), [HudCapture.cpp](../UE59/Source/Minus37/Private/Developer/HudCapture.cpp) |
 

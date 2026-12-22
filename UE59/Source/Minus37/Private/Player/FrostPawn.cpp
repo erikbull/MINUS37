@@ -3,6 +3,8 @@
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
 #include "Misc/CommandLine.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/GameModeBase.h"
 #include "Misc/ConfigCacheIni.h"
 
 AFrostPawn::AFrostPawn()
@@ -23,6 +25,21 @@ void AFrostPawn::BeginPlay()
     CheckRun = FParse::Param(FCommandLine::Get(), TEXT("M37Check"));
     Friendly = !FParse::Param(FCommandLine::Get(), TEXT("M37Hostile"));
     GConfig->GetFloat(TEXT("Minus37"), TEXT("TapeMix"), VHS, GGameUserSettingsIni);
+    const auto* Mode = UGameplayStatics::GetGameMode(this);
+    const bool Respawn = Mode && UGameplayStatics::HasOption(Mode->OptionsString, TEXT("M37Respawn"));
+    AtTitle = !Respawn && !CheckRun && !FParse::Param(FCommandLine::Get(), TEXT("M37HudShots"));
+#if !UE_BUILD_SHIPPING
+    AtTitle |= FParse::Param(FCommandLine::Get(), TEXT("M37MenuCheck"));
+#endif
+    if (!AtTitle)
+        EnterDistrict();
+}
+
+void AFrostPawn::EnterDistrict()
+{
+    if (WorldRoot)
+        return;
+    AtTitle = false;
     WorldRoot = Node(nullptr, FVector::ZeroVector);
     City();
     Outfit();
@@ -34,6 +51,12 @@ void AFrostPawn::BeginPlay()
 void AFrostPawn::Tick(float D)
 {
     Super::Tick(D);
+    if (AtTitle)
+    {
+        if (StartRequested)
+            EnterDistrict();
+        return;
+    }
     auto* PC = Cast<APlayerController>(GetController());
     if (!PC)
         return;
