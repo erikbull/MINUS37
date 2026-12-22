@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "FrostlineWidget.h"
 #include "Misc/CommandLine.h"
 #include "UnrealClient.h"
 #include "Camera/CameraComponent.h"
@@ -80,24 +81,25 @@ void AFrostPawn::FirePit(FVector Pos,bool Stove){
  auto* C=Node(WorldRoot,Pos);
  Piece(C,{0,0,Stove?47.:12.},{86,86,Stove?94.:24.},0x49332b,2);
  if(Stove)Piece(C,{0,0,150},{23,23,130},0x313944,2);
- auto* L=NewObject<UPointLightComponent>(this);L->SetupAttachment(C);L->SetRelativeLocation({0,0,115});L->SetLightColor(FLinearColor(1,.27f,.04f));L->SetIntensity(3200);L->SetAttenuationRadius(530);L->RegisterComponent();
+ auto* L=NewObject<UPointLightComponent>(this);L->SetMobility(EComponentMobility::Movable);L->SetupAttachment(C);L->SetRelativeLocation({0,0,115});L->SetLightColor(FLinearColor(1,.27f,.04f));L->SetIntensity(3200);L->SetAttenuationRadius(530);L->RegisterComponent();
  Items.Add(FFrostItem{C,6,50});
 }
 void AFrostPawn::City(){
- Piece(WorldRoot,{0,0,-12},{12400,12400,24},0xddecf3);
- Sun=NewObject<UDirectionalLightComponent>(this);Sun->SetupAttachment(WorldRoot);Sun->SetWorldRotation(FRotator(-22,-51,0));Sun->RegisterComponent();Sun->SetAtmosphereSunLight(true);
+ auto* Ground=Piece(WorldRoot,{3000,0,-12},{18400,12400,24},0xddecf3);
+ Ground->SetMaterial(0,Finish(Ground,0xd7e2ea,TEXT("Snowpack"),.91f,46,31));
+ Sun=NewObject<UDirectionalLightComponent>(this);Sun->SetMobility(EComponentMobility::Movable);Sun->SetupAttachment(WorldRoot);Sun->SetWorldRotation(FRotator(-22,-51,0));Sun->RegisterComponent();Sun->SetAtmosphereSunLight(true);
  auto* Sky=NewObject<USkyAtmosphereComponent>(this);Sky->SetupAttachment(WorldRoot);Sky->RegisterComponent();
  auto* Bounce=NewObject<USkyLightComponent>(this);Bounce->SetupAttachment(WorldRoot);Bounce->SetMobility(EComponentMobility::Movable);Bounce->RegisterComponent();
  Bounce->SetIntensity(2.35f);Bounce->RecaptureSky();
- auto* Fog=NewObject<UExponentialHeightFogComponent>(this);Fog->SetupAttachment(WorldRoot);Fog->SetFogDensity(.32f);Fog->SetFogHeightFalloff(.19f);Fog->RegisterComponent();
+ auto* Fog=NewObject<UExponentialHeightFogComponent>(this);Fog->SetupAttachment(WorldRoot);Fog->SetFogDensity(.32f);Fog->SetFogHeightFalloff(.19f);Fog->SetVolumetricFog(true);Fog->SetVolumetricFogDistance(10500);Fog->SetVolumetricFogExtinctionScale(.23f);Fog->RegisterComponent();
  FRandomStream Random(37);
  const uint32 Wall[]={0x475f65,0x885749,0x4c6079,0x967855};
  for(int I=-2;I<=2;I++){
   for(int Axis=0;Axis<2;Axis++){
-   auto* Road=Node(WorldRoot,Axis?FVector(2400.*I,0,0):FVector(0,2400.*I,1));
+   auto* Road=Node(WorldRoot,Axis?FVector(2400.*I,0,0):FVector(3000,2400.*I,1));
    if(Axis)Road->SetRelativeRotation({0,90,0});
-   auto* Packed=Piece(Road,{0,0,0},{12100,870,2},0xb8c9d6);
-   Packed->SetMaterial(0,Finish(Packed,0xc0cfdd,TEXT("Road"),.89f,15,1));
+   auto* Packed=Piece(Road,{0,0,0},{Axis?12100.:18100.,870,2},0xb8c9d6);
+   Packed->SetMaterial(0,Finish(Packed,0xc0cfdd,TEXT("Road"),.89f,Axis?15:23,1));
   }
   for(int J=-2;J<=2;J++){
    FVector A(I*2400,J*2400,0);
@@ -111,55 +113,21 @@ void AFrostPawn::City(){
    int H=300*Random.RandRange(2,5);
    if(J==0||J==-2)Car(A+FVector(-130,-870,0),I%2?0x793f35:0x435762);
    Cabin(A,H,Wall[Random.RandRange(0,3)],(I+2)*4+J+2);
-   Piece(WorldRoot,A+FVector(0,0,H),{1450,1450,45},0xf3faff);
-   Piece(WorldRoot,A+FVector(-388,353,H+77),{106,133,143},0x645952);
-   Piece(WorldRoot,A+FVector(-388,353,H+153),{130,154,17},0xe4e9ef);
    for(int S:{-1,1}){
-    for(int Z=180;Z<H;Z+=300)for(int W:{-480,-180,180,480}){
-     uint32 Glass=Random.FRand()<.13f?0xffbe6e:0x233d51;
-     Piece(WorldRoot,A+FVector(702*S,W,Z),{10,151,134},Glass);
-     Piece(WorldRoot,A+FVector(W,702*S,Z),{151,10,134},Glass);
-     Piece(WorldRoot,A+FVector(W,710*S,Z-68),{175,31,11},0xc5d5e0);
-     Piece(WorldRoot,A+FVector(W,709*S,Z),{8,8,136},0x4f4441);
-     Piece(WorldRoot,A+FVector(W,710*S,Z+20),{155,9,7},0x4f4441);
-     Piece(WorldRoot,A+FVector(W,712*S,Z+72),{175,31,9},0x3c3938);
-     if(Z==180&&W==-480){
-      for(int Board:{-1,1})Piece(WorldRoot,A+FVector(W,719*S,Z+Board*27),{189,7,24},0x785641)->SetRelativeRotation({Board*11.,0,0});
-     }
-    }
-    for(int Corner:{-1,1}){
-     Piece(WorldRoot,A+FVector(Corner*655,S*714,H*.5),{15,15,double(H)},0x474b4b,2);
-     for(int Z=100;Z<H;Z+=300)Piece(WorldRoot,A+FVector(Corner*655,S*714,Z),{20,20,7},0x76604d,2);
-    }
-    Piece(WorldRoot,A+FVector(0,S*708,316),{1435,46,24},0x534c46);
-    Piece(WorldRoot,A+FVector(0,S*718,332),{1445,51,14},0xc5d5e0);
-    for(int K=0;K<12;K++){
-     double L=17.+FMath::Abs((I*15+J*37+K*77)%58);
-     Piece(WorldRoot,A+FVector(311+K*18,S*743,315-L*.5),{6,6,L},0x9caec0,3)->SetRelativeRotation({180,0,0});
-    }
     FVector Tree=A+FVector(816*S,620*S,0);
-    Piece(WorldRoot,Tree+FVector(0,0,184),{26,26,368},0x48312a,2);
+    StreetTrees.Add(Tree);
     Blocks.Add(FBox(Tree-FVector(13,13,0),Tree+FVector(13,13,360)));
-    for(int B=0;B<5;B++){
-     double L=145.-B*23;
-     for(int K=0;K<5;K++){
-      FRotator R(-20.-B*5,K*72.+B*51.,0);
-      FVector V=Tree+FVector(0,0,135+B*63)+R.Vector()*L*.38;
-      Piece(WorldRoot,V,{L*1.6,L*.73,56},0x1d4140,1)->SetRelativeRotation(R);
-      Piece(WorldRoot,V+FVector(0,0,19),{L*1.5,L*.69,40},0xd0dee6,1)->SetRelativeRotation(R);
-     }
-    }
    }
 
   }
  }
  for(int S:{-1,1}){
-  for(int K=-2;K<=2;K++){
+  for(int K=-2;K<=4;K++){
    FVector Base(K*2400+380,S*421,0);
    Piece(WorldRoot,Base+FVector(0,0,365),{23,23,730},0x554539,2);
    Blocks.Add(FBox(Base-FVector(12,12,0),Base+FVector(12,12,730)));
    Piece(WorldRoot,Base+FVector(0,0,681),{14,163,14},0x47372c);
-   if(K==2)continue;
+   if(K==4)continue;
    for(int Side:{-1,1})for(int Seg=0;Seg<14;Seg++){
     auto Cable=[&](double T){return Base+FVector(2400*T,Side*64,696-490*T*(1-T));};
     FVector A=Cable(Seg/14.),B=Cable((Seg+1)/14.);
@@ -167,16 +135,19 @@ void AFrostPawn::City(){
    }
   }
  }
+ Outskirts();
  SpawnMob({1300,95,0});Noise(1400);
  if(CheckRun||Winter::RifleCache(FMath::RandRange(0,999))){
   auto* Loot=Node(WorldRoot,{4800,0,12});
   MakeRifle(Loot);Items.Add({Loot,7,0});
  }
  const uint32 Tint[]={0x914123,0xeac341,0x324d37,0x28c5bd,0xac3636,0xeee1b2};
- for(int I=0;I<120;I++){
+ for(int I=0;I<180;I++){
   FVector Pos=I<6?FVector(215,I*62-160,26):FVector(Random.FRandRange(-5650,5650),2400*Random.RandRange(-2,2)+Random.FRandRange(-310,310),26);
+  if(I>=120)Pos.X=Random.FRandRange(5800,11700);
+  if(I>=120&&I<120+Ruins.Num())Pos=Ruins[I-120]+FVector(254,-120,4);
   int K=I%17==8?11:I%6;
-  Pos.Z=3;
+  Pos.Z=I>=120&&I<120+Ruins.Num()?5.:3.;
   auto* Obj=Node(WorldRoot,Pos);
   if(K==0){
    for(int J=0;J<3;J++)Piece(Obj,{0,9.*J-9,5},{10,10,39},0x785641,2)->SetRelativeRotation({90,0,0});
@@ -205,26 +176,38 @@ void AFrostPawn::BeginPlay(){
  GConfig->GetFloat(TEXT("Minus37"),TEXT("Mouse"),Sensitivity,GGameUserSettingsIni);
  SetActorLocationAndRotation(FVector::ZeroVector,FRotator::ZeroRotator);
  CheckRun=FParse::Param(FCommandLine::Get(),TEXT("M37Check"));
+ HudCheck=FParse::Param(FCommandLine::Get(),TEXT("M37HUD"));
+ CheckRun|=HudCheck;
  Friendly=!FParse::Param(FCommandLine::Get(),TEXT("M37Hostile"));
  GConfig->GetFloat(TEXT("Minus37"),TEXT("TapeMix"),VHS,GGameUserSettingsIni);
+ GConfig->GetFloat(TEXT("Minus37"),TEXT("HudScale"),HudScale,GGameUserSettingsIni);
+ HudScale=FMath::Clamp(HudScale,.8f,1.8f);
+ GConfig->GetBool(TEXT("Minus37"),TEXT("PinCritical"),PinCritical,GGameUserSettingsIni);
+ GConfig->GetBool(TEXT("Minus37"),TEXT("FPS"),ShowFPS,GGameUserSettingsIni);
+ if(HudCheck){ShowFPS=false;HudScale=1;PinCritical=true;}
  WorldRoot=Node(nullptr,FVector::ZeroVector);City();Outfit();
  Gun=Node(Eye,{32,15,-14});Barrels=Node(Gun,{5,0,0});
- Flare=Piece(Barrels,{69,0,2},{16,9,10},0xffbd46,1);Flare->SetVisibility(false);
+ Flare=Node(Barrels,{27,0,3.33});
+ auto* Flash=NewObject<UPointLightComponent>(this);
+ Flash->SetMobility(EComponentMobility::Movable);Flash->SetupAttachment(Flare);
+ Flash->SetRelativeLocation({7,0,0});Flash->SetIntensity(4600);Flash->SetAttenuationRadius(345);
+ Flash->SetLightColor(FLinearColor(1,.4f,.095f));Flash->SetCastShadows(false);
+ Flash->SetVolumetricScatteringIntensity(0);Flash->RegisterComponent();
+ Flare->SetVisibility(false,true);
  LongGun=Node(Eye,{50,14,-16});MakeRifle(LongGun);LongGun->SetVisibility(false,true);
  Glove=Node(Eye,{33,-12,-23});
- Shell=Piece(Glove,{8,0,4},{2.9,2.9,7},0x982e21,2);Shell->SetRelativeRotation({90,0,0});
- Piece(Shell,{0,0,-43},{103,103,15},0xc99745,2);
+ Shell=Node(Glove,{8,0,4});
  Equipment();
- if(CheckRun)VerifyWorld();
+ if(CheckRun&&!HudCheck)VerifyWorld();
 }
 bool AFrostPawn::Clear(FVector A,FVector B,float Pad)const{
- if(FMath::Abs(B.X)>6000||FMath::Abs(B.Y)>6000)return false;
+ if(B.X< -6000||B.X>12000||FMath::Abs(B.Y)>6000)return false;
  for(const auto& Door:Doors){
   if(FMath::Min(A.X,B.X)>Door.Center.X+220+Pad||FMath::Max(A.X,B.X)<Door.Center.X-220-Pad||
      FMath::Min(A.Y,B.Y)>Door.Center.Y+220+Pad||FMath::Max(A.Y,B.Y)<Door.Center.Y-220-Pad)continue;
   const auto& T=Door.Pivot->GetComponentTransform();
   FVector Start=T.InverseTransformPosition(A),End=T.InverseTransformPosition(B);
-  if(FMath::LineBoxIntersection(FBox(FVector(-6,0,-1),FVector(6,172,236)).ExpandBy(Pad),Start,End,End-Start))return false;
+  if(FMath::LineBoxIntersection(FBox(FVector(-6,0,-1),FVector(6,Door.Width,Door.Height)).ExpandBy(Pad),Start,End,End-Start))return false;
  }
  for(const FBox& Box:Blocks)if(FMath::LineBoxIntersection(Box.ExpandBy(Pad),A,B,B-A))return false;
  return true;
@@ -246,7 +229,7 @@ void AFrostPawn::Sound(float Hz,float Seconds,bool Blast){
  if(auto* Voice=UGameplayStatics::SpawnSound2D(this,W,Volume))Voice->FadeOut(Seconds,0);
 }
 void AFrostPawn::Shoot(){
- int Slot=Game.Fire();if(Slot<0)return;
+ int Slot=Game.Fire();if(Slot<0)return; if(Slot<2){ShotSide=Slot;ShotAge=0;}
  Noise(5200);Sound(63,.48f,true);
  FVector From=Eye->GetComponentLocation();
  for(int I=0;I<(Game.Shotgun()?9:1);I++){
@@ -320,14 +303,23 @@ void AFrostPawn::UpdateEnemies(float D){
 void AFrostPawn::InputStep(float D,APlayerController* PC){
  auto Tap=[PC](FKey K){return PC->WasInputKeyJustPressed(K);};
  auto Down=[PC](FKey K){return PC->IsInputKeyDown(K);};
- if(Tap(EKeys::F8))ShowFPS=!ShowFPS;
+ if(Tap(EKeys::F6))UseFrostline=!UseFrostline;
+ if(Tap(EKeys::F8)){
+  ShowFPS=!ShowFPS;
+  GConfig->SetBool(TEXT("Minus37"),TEXT("FPS"),ShowFPS,GGameUserSettingsIni);
+  GConfig->Flush(false,GGameUserSettingsIni);
+ }
  if(Tap(EKeys::Escape)||Tap(EKeys::P)){
   Menu=!Menu;
+  GConfig->SetFloat(TEXT("Minus37"),TEXT("HudScale"),HudScale,GGameUserSettingsIni);
+  GConfig->SetBool(TEXT("Minus37"),TEXT("PinCritical"),PinCritical,GGameUserSettingsIni);
   GConfig->SetFloat(TEXT("Minus37"),TEXT("TapeMix"),VHS,GGameUserSettingsIni);
   GConfig->SetFloat(TEXT("Minus37"),TEXT("Volume"),Volume,GGameUserSettingsIni);
   GConfig->SetFloat(TEXT("Minus37"),TEXT("Mouse"),Sensitivity,GGameUserSettingsIni);GConfig->Flush(false,GGameUserSettingsIni);
  }
  if(Menu){
+  if(Tap(EKeys::H))PinCritical=!PinCritical;
+  HudScale=FMath::Clamp(HudScale+D*(int(Down(EKeys::Equals))-int(Down(EKeys::Hyphen))),.8f,1.8f);
   VHS=FMath::Clamp(VHS+D*(int(Down(EKeys::PageUp))-int(Down(EKeys::PageDown))),0.f,1.f);
   Volume=FMath::Clamp(Volume+D*(int(Down(EKeys::Right))-int(Down(EKeys::Left))),0.f,1.f);
   Sensitivity=FMath::Clamp(Sensitivity+D*(int(Down(EKeys::Up))-int(Down(EKeys::Down))),.15f,2.f);return;
@@ -360,7 +352,13 @@ void AFrostPawn::InputStep(float D,APlayerController* PC){
  Stride=FMath::FInterpTo(Stride,FMath::Min(1.25f,float(Travel.Size2D()/570.)),D,12.f);
  Gait+=Distance*(Low?.018f:.0149f);
  if(Distance>.001&&Game.Time>=Foot){Foot=Game.Time+(Sprint?.31f:.51f);Noise(Winter::StepNoise(Low,Sprint));}
- if(Smoking>0||MovingItem||Game.Reload>0){Hint.Empty();return;}
+ if(Smoking>0||MovingItem||Game.Reload>0){Inspect=false;Hint.Empty();return;}
+ if(!Game.Bag&&Tap(EKeys::T))CheckUntil=Game.Time+2.6f;
+ Inspect=!Game.Bag&&(Down(EKeys::T)||Game.Time<CheckUntil);
+ if(Inspect&&(Tap(EKeys::R)||Tap(EKeys::Tab)||Tap(EKeys::E)||Tap(EKeys::C)||Down(EKeys::RightMouseButton)||Tap(EKeys::LeftMouseButton))){
+  Inspect=false;CheckUntil=-1;
+ }
+ if(Inspect){Hint.Empty();return;}
  if(Tap(EKeys::Tab))Game.Bag=!Game.Bag;
  if(Tap(EKeys::B))Notify(Game.Craft()?TEXT("Вакцина готова"):TEXT("Нужны набор и сыворотка"));
  if(Game.Bag)return;
@@ -452,24 +450,40 @@ void AFrostPawn::Tick(float D){
  PP.bOverride_ColorGain=true;PP.ColorGain=FVector4(1.04,1.025,.99,1.04);
  PP.VignetteIntensity=.29f;PP.FilmGrainIntensity=.12f*VHS;PP.SceneFringeIntensity=.22f*VHS;
  PP.bOverride_BloomIntensity=true;PP.BloomIntensity=.24f;
- PP.ColorSaturation=FVector4(1,1,1,.68-.06*VHS);PP.MotionBlurAmount=0;
+ PP.ColorSaturation=FVector4(1,1,1,.63-.06*VHS);PP.MotionBlurAmount=0;
  bool Aim=PC->IsInputKeyDown(EKeys::RightMouseButton)&&!Game.Open&&!Game.Bag&&!MovingItem&&Smoking<=0&&Game.Reload<=0;
  Sight=FMath::FInterpTo(Sight,Aim?1.f:0.f,D,12.f);
+ WatchBlend=FMath::FInterpConstantTo(WatchBlend,Inspect?1.f:0.f,D,Inspect?2.45f:4.f);
  Bend=FMath::FInterpTo(Bend,Game.Open?1.f:0.f,D,10.f);
  Eye->SetFieldOfView(FMath::Lerp(84.f,Game.ScopedGun?23.f:57.f,Sight));
  LongGun->SetRelativeLocation({50.-Kick*8,14.*(1-Sight),-16.+2*Sight});
  double Idle=(1-Sight)*(1-Bend);
  double Bob=Idle*(.18*FMath::Sin(Game.Time*1.83)+Stride*.38*FMath::Sin(Gait*2));
  double Drift=Idle*(.14*FMath::Cos(Game.Time*1.53)+Stride*.54*FMath::Cos(Gait));
- Gun->SetRelativeLocation({44.-6*Kick-4*Sight+4*Bend,14.*(1-Sight)-5*Bend+Drift,-11.8+7.86*Sight+Bob+2.6*Bend});
- Gun->SetRelativeRotation({9*Kick-1.6*Idle+8*Bend+Bob,-10*Idle-19*Bend+Drift,-5*Idle-14*Bend});
- Barrels->SetRelativeRotation({-44.*Bend,0,0});
+ ShotAge+=D;
+ bool Loading=Game.Shotgun()&&Game.Reload>0;
+ double Elapsed=.7+.46*Game.FillCount-Game.Reload;
+ double T=ShotAge+.045;
+ if(Loading){
+  if(Elapsed<.35)T=Elapsed*2.7;
+  else if(Game.Reload>.35)T=.945+(Elapsed-.35)*1.12/(.46*Game.FillCount);
+  else T=2.065+(.35-Game.Reload)*4.57;
+ }
+ double Frame=FMath::Clamp(T*30.,0.,109.99);
+ int J=int(Frame);
+ auto& Clip=Motion[Loading?2:Sight>.5?1:0];
+ auto Sample=[&](int K){return FMath::Lerp(double(Clip[J][K]),double(Clip[J+1][K]),Frame-J);};
+ double Raise=Loading?Bend:0.;
+ Gun->SetRelativeLocation({37.-4*Sight+Sample(0),13.*(1-Sight)+Drift+Sample(1)-4*Raise,-10.+6.65*Sight+Bob+Sample(2)+4*Raise});
+ Gun->SetRelativeRotation({Sample(3)-Idle*2+Bob+6*Raise,Sample(4)-Idle*10+Drift-17*Raise,Sample(5)-Idle*4-12*Raise});
+ Barrels->SetRelativeRotation({Sample(6),0,0});
+ Flare->SetRelativeLocation({27.,(ShotSide*2-1)*1.78,3.33});
  Animate(D,Aim,Kick);
  if(Coat->IsVisible()!=Game.Bag){
   Dressing->SetVisibility(Game.Bag,true);
   for(auto* Item:{Gun,LongGun,Sidearm,Glove,Sleeve})Item->SetHiddenInGame(Game.Bag,true);
  }
  if(Game.Bag)Coat->SetRelativeRotation({0,ViewAngle,0});
- Flare->SetVisibility(Game.Shotgun()&&Game.Delay>.21f);
+ Flare->SetVisibility(Game.Shotgun()&&ShotAge<.065f,true);
  for(int I=0;I<2;I++)Cases[I]->SetVisibility(Game.Shotgun()&&Game.Open&&Game.Barrel[I]==1,true);
 }

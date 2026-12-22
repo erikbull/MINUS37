@@ -123,7 +123,7 @@ void AFrostHUD::BuildMasks() {
 void AFrostHUD::DrawExposure(const Winter::HudState& State, float HitFlash, float Seconds) {
     Exposure.Update(State, Seconds);
     const float W = Canvas->SizeX, H = Canvas->SizeY;
-    auto Overlay = [&](UTexture2D* Texture, float Strength, float Wave) {
+    auto DrawMask = [&](UTexture2D* Texture, float Strength, float Wave) {
         if (!Texture || Strength < .002f) return;
         const float Inset = .016f - .012f * Wave;
         const float Span = 1.f - 2.f * Inset;
@@ -133,13 +133,13 @@ void AFrostHUD::DrawExposure(const Winter::HudState& State, float HitFlash, floa
     if (Exposure.Ice > .002f) {
         const float Amount = Exposure.Ice * (1.f - .25f*Exposure.Red);
         DrawRect(FLinearColor(.62f,.84f,1.f,.145f*Amount), 0, 0, W, H);
-        Overlay(IceMask, Amount, Exposure.IceWave);
+        DrawMask(IceMask, Amount, Exposure.IceWave);
     }
     const float Damage = FMath::Clamp(HitFlash * 1.6f, 0.f, 1.f);
     if (Damage > 0 || Exposure.Red > .002f) {
         const float Tint = FMath::Max(.09f * Exposure.Red * (1.f - .65f*Exposure.Ice), .17f * Damage);
         DrawRect(FLinearColor(.55f,.009f,.016f,Tint), 0, 0, W, H);
-        Overlay(InjuryMask, FMath::Max(Exposure.Red, Damage), Exposure.RedWave);
+        DrawMask(InjuryMask, FMath::Max(Exposure.Red, Damage), Exposure.RedWave);
     }
 }
 

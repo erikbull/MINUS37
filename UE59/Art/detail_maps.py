@@ -3,7 +3,7 @@ from pathlib import Path
 import math, struct, random, json, zlib
 root=Path(__file__).resolve().parents[1]
 dst=root/'Content/Runtime'
-N=512
+N=1024
 rng=random.Random(1881)
 def chunk(tag,b):
     return struct.pack('>I',len(b))+tag+b+struct.pack('>I',zlib.crc32(tag+b))
@@ -20,7 +20,7 @@ def noise(n):
         lo,hi=a[j],a[(j+1)%n];k=(i+1)%n
         return (lo[i]*(1-p)+lo[k]*p)*(1-q)+(hi[i]*(1-p)+hi[k]*p)*q
     return f
-layers=[noise(i) for i in (4,13,45,128)]
+layers=[noise(i) for i in (4,13,45,220)]
 maps={k:bytearray() for k in ('Hide','Walnut','Parker','Snowpack','Brick','Twill','Road')}
 s=math.sin
 for y in range(N):
@@ -30,20 +30,21 @@ for y in range(N):
         g=rng.uniform(-1,1)
         def pixel(k,v):
             maps[k].extend([int(max(20,min(255,v)))]*3)
-        w=y*math.tau/16+5*a+1.6*b+.38*c
-        pixel('Walnut',187+30*a+18*s(w)+17*s(w*3)+9*s(w*7)+12*g)
+        w=y*math.tau/32+10*a+2.6*b+.45*c
+        pixel('Walnut',181+29*a+15*b+13*s(w)+14*s(w*3)+8*s(w*11)+11*g)
         pixel('Parker',210+17*a+12*b+14*g+8*s(2*math.pi*y/4)+28*(rng.random()<.006))
         pixel('Hide',195+19*a+15*b+14*c+18*d+14*g-65*max(0,1-abs(d)*9))
         pixel('Twill',202+22*s((x+y)*math.pi/2)+14*s((x-y)*math.pi/2)+20*g+14*b)
         pixel('Snowpack',221+18*a+18*b+14*c+8*d+13*g-30*max(0,s(x*math.pi/64+2*a+b))**6)
         # UVs on the cube's upper face. Fade tracks into granular snow.
-        dist=abs(abs(y-N/2+6*s(x*math.tau/N)+2*b)-64+2*d)
+        dist=abs(abs(y*.5-N/4+6*s(x*math.tau/N)+2*b)-64+2*d)
         wear=max(0,1-dist/19)**.65
         edge=max(0,1-abs(dist-17)/8)
-        pixel('Road',215+20*a+16*b+14*c+10*d+18*g+23*edge-wear*(45+18*b+12*s((x+abs(y-256))*math.pi/4)))
-        row=y//32;col=(x+32*(row%2))%512
-        mortar=min(y%32,31-y%32,col%64,63-col%64)
-        pixel('Brick',(129 if mortar<1.6+d else 211+21*s(17*row+39*(col//64)))+18*a+9*b+19*c+21*g)
+        pixel('Road',212+23*a+19*b+16*c+12*d+17*g+24*edge-wear*(61+19*b+19*s((x+abs(y-512))*math.pi/8)))
+        row=y//64;col=(x+64*(row%2))%N
+        mortar=min(y%64,63-y%64,col%128,127-col%128)
+        rim=max(0,1-abs(mortar-5)/2)
+        pixel('Brick',(116 if mortar<3+c+2*d else 207+24*s(17*row+39*(col//128)))+15*a+15*b+17*c+19*d+16*g+18*rim)
 for k,v in maps.items():write(k,v)
 
 glb=(root/'Art/zombie_base1.glb').read_bytes()

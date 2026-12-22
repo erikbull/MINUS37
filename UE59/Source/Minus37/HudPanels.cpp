@@ -71,6 +71,9 @@ void AFrostHUD::DrawMenu(const AFrostPawn& Player) {
     TextAt(FString::Printf(TEXT("VHS   PgUp / PgDn   %d%%"), FMath::RoundToInt(Player.VHS*100)),
            X, Y+150*Unit, 16, PaperWhite);
     TextAt(TEXT("F8    Показать / скрыть FPS"), X, Y+192*Unit, 16, PaperWhite);
+    TextAt(TEXT("F6    Сменить HUD     − / +    Размер"), X, Y+226*Unit, 16, PaperWhite);
+    if (Player.UseFrostline)
+        TextAt(Player.PinCritical ? TEXT("H    Закрепление низкого HP включено") : TEXT("H    Закрепление низкого HP выключено"), X, Y+258*Unit, 16, PaperWhite);
     TextAt(TEXT("Esc / P    Продолжить      Alt+F4    Выход"), X, Y+248*Unit, 16, Lamp);
 }
 

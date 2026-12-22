@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "FrostlineWidget.h"
 #include "CanvasItem.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
@@ -34,7 +35,8 @@ void AFrostHUD::BeginPlay() {
 
 void AFrostHUD::DrawHUD() {
     Super::DrawHUD();
-    const auto* Player = Cast<AFrostPawn>(GetOwningPawn());
+    auto* Player = Cast<AFrostPawn>(GetOwningPawn());
+    if (Overlay && (!Player || !Canvas || !Player->UseFrostline || Player->Menu || Player->Game.Bag || Player->Game.Hp <= 0)) Overlay->SetVisibility(ESlateVisibility::Collapsed);
     if (!Player || !Canvas) return;
 
     Unit = FMath::Max(.5f, FMath::Min(Canvas->SizeX / 1920.f, Canvas->SizeY / 1080.f));
@@ -50,8 +52,19 @@ void AFrostHUD::DrawHUD() {
     } else {
         const Winter::HudState State(Game);
         DrawExposure(State, Player->Hit, GetWorld()->GetDeltaSeconds());
-        DrawVitals(State);
-        DrawRounds(State);
+        if (Player->UseFrostline && !Overlay) {
+            Overlay = CreateWidget<UFrostlineWidget>(GetOwningPlayerController());
+            if (Overlay) Overlay->AddToViewport();
+        }
+        if (Player->UseFrostline && Overlay) {
+            Overlay->Present(*Player);
+        } else {
+            Unit *= Player->HudScale;
+            DrawVitals(State);
+            DrawRounds(State);
+            Unit /= Player->HudScale;
+        }
+        if (Player->WatchBlend > .35f) Dial(Player, Canvas->SizeX);
         DrawPrompts(*Player);
     }
     DrawFrameRate(Player->ShowFPS);
@@ -158,6 +171,7 @@ void AFrostHUD::DrawPrompts(const AFrostPawn& Player) {
     if (Player.NoticeTime > 0) TextAt(Player.Notice, X, H*.69f, 16, Amber, true);
     if (Game.Reload > 0) TextAt(TEXT("Перезарядка…"), X, H-70*Unit, 15, Paper, true);
 
+    if (Player.UseFrostline) return;
     float Y = H-117*Unit;
     auto Warn = [&](const FString& Value, FLinearColor Color) {
         TextAt(Value, 64*Unit, Y, 15, Color, false, true);

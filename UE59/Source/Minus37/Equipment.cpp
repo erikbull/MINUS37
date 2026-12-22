@@ -26,7 +26,7 @@ void AFrostPawn::DoorStep(float D){
   FRotator Rotation(0,Door.Side*90*Next,0);
   auto Blocked=[&](FVector P){
    FVector V=Rotation.UnrotateVector(P-Door.Pivot->GetComponentLocation());
-   return FMath::Abs(V.X)<43&&V.Y>-38&&V.Y<210;
+     return FMath::Abs(V.X)<43&&V.Y>-38&&V.Y<Door.Width+38;
   };
   if(Blocked(GetActorLocation()))continue;
   bool Occupied=false;
@@ -38,7 +38,7 @@ void AFrostPawn::DoorStep(float D){
 }
 
 void AFrostPawn::Equipment(){
- auto* Fill=NewObject<UPointLightComponent>(this);
+ auto* Fill=NewObject<UPointLightComponent>(this);Fill->SetMobility(EComponentMobility::Movable);
  Fill->SetupAttachment(Eye);Fill->SetRelativeLocation({9,-26,24});
  Fill->SetLightColor(FLinearColor(.71f,.82f,1));Fill->SetAttenuationRadius(155);
  Fill->SetIntensity(115);Fill->SetCastShadows(false);Fill->RegisterComponent();
@@ -74,7 +74,7 @@ void AFrostPawn::Equipment(){
  Piece(SmokeStick,{0,0,0},{1,1,10},0xf6e8d1,2)->SetRelativeRotation({90,0,0});
  Piece(SmokeStick,{-4,0,0},{1.04,1.04,2.2},0xb57c40,2)->SetRelativeRotation({90,0,0});
  Piece(SmokeStick,{5,0,0},{1.1,1.1,1.4},0xff6123,1);
- auto* L=NewObject<UPointLightComponent>(this);
+ auto* L=NewObject<UPointLightComponent>(this);L->SetMobility(EComponentMobility::Movable);
  L->SetupAttachment(SmokeStick);L->SetRelativeLocation({5,0,1});
  L->SetLightColor(FLinearColor(1,.18f,.035f));L->SetAttenuationRadius(24);L->SetIntensity(12);
  L->SetCastShadows(false);L->RegisterComponent();Spark=L;
@@ -84,7 +84,7 @@ void AFrostPawn::Animate(float D,bool Aim,float Kick){
  if(Gun->IsVisible()!=Game.Shotgun())Gun->SetVisibility(Game.Shotgun(),true);
  if(Sidearm->IsVisible()!=Game.Pistol)Sidearm->SetVisibility(Game.Pistol,true);
  if(LongGun->IsVisible()!=Game.ScopedGun)LongGun->SetVisibility(Game.ScopedGun,true);
- for(int I=0;I<2;I++)Hammers[I]->SetRelativeRotation({FMath::FInterpTo(Hammers[I]->GetRelativeRotation().Pitch,Game.Cocked[I]?24.:-18.,D,23.),0,0});
+ for(int I=0;I<2;I++)Hammers[I]->SetRelativeRotation({FMath::FInterpTo(Hammers[I]->GetRelativeRotation().Pitch,Game.Cocked[I]?14.:-10.,D,23.),0,0});
  auto Ease=[](double V){V=FMath::Clamp(V,0.,1.);return V*V*(3-2*V);};
  float Swap=Game.Pistol?FMath::Sin(PI*Game.Reload/1.25f):0.f;
  double Bolt=Game.ScopedGun?FMath::Sin(PI*Game.Reload/1.15f):0.;
@@ -99,22 +99,23 @@ void AFrostPawn::Animate(float D,bool Aim,float Kick){
  double Lift=Ease(T/.9)*Ease((4.8-T)/1.1);
  double Inhale=Ease((T-.8)/.8)*Ease((3.1-T)/.85);
  double Reach=Ease((.72-Pickup)/.34)*Ease(Pickup/.38);
- double Drop=Lift*24+Reach*12;
+ double Read=Ease(WatchBlend);
+ double Drop=Lift*24+Reach*12+Read*28;
  Gun->AddLocalOffset({0,0,-Drop});
  LongGun->AddLocalOffset({0,0,-Drop});
  Sidearm->SetRelativeLocation({39.-Kick*3,11.*(1-Sight),-10.+6.2*Sight-Drop+.27*Stride*FMath::Sin(Gait*2)});
  Sidearm->SetRelativeRotation({Kick*17,-9.*(1-Sight),-Swap*36-5*(1-Sight)});
  FVector Rest=Game.Pistol?FVector(32,10-11*Sight,-20+6*Sight):FVector(53,Aim?-3.:8.,-18);
  if(Game.Shotgun()){
-  FVector Hold=Barrels->GetRelativeTransform().TransformPosition({15,-4.4,-5.2});
+   FVector Hold=Barrels->GetRelativeTransform().TransformPosition({9,-3.05,-4.05});
   Rest=Gun->GetRelativeTransform().TransformPosition(Hold);
  }
  FVector Hand=Rest;
  if(Game.Open){
-  Hand={32.,-14.,-10.};
+  Hand={37.,-15.,-12.};
   if(Insert>0){
    auto Target=Eye->GetComponentTransform().InverseTransformPosition(Cases[Chamber]->GetComponentLocation());
-   Hand=FMath::Lerp(Hand,Target-FVector(10,0,4),Ease((.38-Insert)/.18)*Ease(Insert/.14));
+   Hand=FMath::Lerp(Hand,Target-FVector(5.5,7.5,5),Ease((.38-Insert)/.18)*Ease(Insert/.14));
   }
  }else if(Game.Reload>0)Hand=FMath::Lerp(Rest,FVector(28,0,-23),Swap+Bolt);
  else if(Smoking>0)Hand=FMath::Lerp(Rest,FVector(35-Inhale*11,-14+Inhale*6,-10+Inhale*2+FMath::Sin(T*4)*.5),Lift);
@@ -126,10 +127,12 @@ void AFrostPawn::Animate(float D,bool Aim,float Kick){
   MovingItem->SetRelativeScale3D(PickupSize*(1-.56*Progress));
   if(!Pickup){MovingItem->SetVisibility(false,true);MovingItem=nullptr;}
  }
+ Hand=FMath::Lerp(Hand,FVector(39,7,-7+.15*FMath::Sin(Game.Time*2)),Read);
  Glove->SetRelativeLocation(FMath::VInterpTo(Glove->GetRelativeLocation(),Hand,D,20));
  double Hold=Game.Open||MovingItem||Smoking>0||!Game.Shotgun()?0.:1.;
  double Support=Game.Pistol&&!MovingItem&&Smoking<=0?1.-Swap:0.;
- Glove->SetRelativeRotation(FMath::RInterpTo(Glove->GetRelativeRotation(),FRotator(Lift*4+Reach*18+Hold*9,Lift*12+Swap*15+Hold*15+Support*61,Reach*36-Lift*4-Hold*49-Support*24),D,17));
+ const FRotator GripPose(Lift*4+Reach*18+Hold*7,(Game.Open?24.:0.)+Lift*12+Swap*15+Hold*12+Support*61,Reach*36-Lift*4-Hold*32-Support*24);
+ Glove->SetRelativeRotation(FMath::RInterpTo(Glove->GetRelativeRotation(),FMath::Lerp(GripPose,FRotator(-3,87,72),Read),D,20));
  Grip(D,Reach,Lift);
  Shell->SetRelativeLocation({8,0,4});Shell->SetRelativeRotation({90,0,0});
  if(Insert>.16f){

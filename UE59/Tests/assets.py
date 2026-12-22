@@ -24,6 +24,9 @@ with (root/'Content/Runtime/walk.m37').open('rb') as f:
  assert len(poses)==16 and not f.read(1)
 print(f'PASS: {count} triangles, {len(poses)} poses, {k} materials')
 runtime=root/'Content/Runtime'
+for symbol in ('cold','infection','hunger'):
+ assert (root/'Content'/'Minus37'/'UI'/'Frostline'/'Textures'/(symbol+'.uasset')).is_file()
+print('PASS: Frostline status textures')
 for name,height in [('Survivor',640),('Infected',853),('Rimewalker',853)]:
  data=(runtime/(name+'.png')).read_bytes()
  assert data[:8]==bytes.fromhex('89504e470d0a1a0a')
@@ -31,7 +34,15 @@ for name,height in [('Survivor',640),('Infected',853),('Rimewalker',853)]:
 print('PASS: survivor, infected and rimewalker texture dimensions')
 for name in ['Hide','Walnut','Parker','Snowpack','Brick','Twill','Walker','Road']:
  data=(runtime/(name+'.png')).read_bytes()
- assert data.startswith(b'\x89PNG\r\n\x1a\n') and min(struct.unpack_from('>II',data,16))>=512
+ assert data.startswith(b'\x89PNG\r\n\x1a\n') and min(struct.unpack_from('>II',data,16))>=(512 if name=='Walker' else 1024)
+house=(runtime/'abandoned.m37').read_bytes()
+assert len(house)==12234*3*32
+for x,y,z,nx,ny,nz,u,v in struct.iter_unpack('<8f',house):
+ assert max(abs(x),abs(y),abs(z))<1800 and .99<nx*nx+ny*ny+nz*nz<1.01
+ assert -.001<=u<=1.001 and -.001<=v<=1.001
+for name in ['Abandoned','AbHouse_Base_Color','AbHouse_Roughness','AbHouse_Normal','AbHouse_Metallic','AbHouse_AmbientOcclusion']:
+ assert (root/'Content'/'Winter'/(name+'.uasset')).stat().st_size>1000
+print('PASS: 12234 house triangles, normals, UVs and 5 material maps')
 with (runtime/'walker.uv').open('rb') as f:
  uv=read('ff'*n)
  assert all(abs(v)<100 for v in uv)
@@ -44,6 +55,11 @@ with (runtime/'walker.uv').open('rb') as f:
   mapped+=l//3
  assert not f.read(1) and mapped==count
 print(f'PASS: 8 maps, {n} UV pairs, {mapped} triangles in 6 source materials')
+gear=root/'Content'/'Winter'/'Gear'
+for kind in ('Leather','Steel','Canvas','Oak'):
+ for asset in ('M_'+kind,kind+'Masks',kind+'Normal'):
+  assert (gear/(asset+'.uasset')).stat().st_size>1000,asset
+print('PASS: 4 first-person materials and 8 gear texture assets present')
 
 for name in ('Cold','Health_fill','Health_track','Health_low','Round_full','Round_empty'):
  data=(runtime/'HUD'/(name+'.png')).read_bytes()
