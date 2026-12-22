@@ -1,9 +1,30 @@
+#include "../Source/Minus37/Public/UI/TitleState.h"
 #include "../Source/Minus37/HudState.h"
 #include "../Source/Minus37/Rules.h"
 #include "../Source/Minus37/FrostlineState.h"
 #include <cassert>
 #include <cstdio>
 int main(){
+    {
+        using namespace Winter;
+        TitleState title;
+        assert(title.Accept() == Cue::Start);
+        assert(title.Move(-1) == Cue::Focus && title.Selection == 3);
+        assert(title.Accept() == Cue::Open && title.Screen == Page::Exit && title.Selection == 0);
+        assert(title.Accept() == Cue::Back && title.Screen == Page::Home);
+        assert(title.Back() == Cue::Open && title.Screen == Page::Exit);
+        title.Move(1);
+        assert(title.Accept() == Cue::Quit);
+        title.Back();
+        title.Select(1);
+        assert(title.Accept() == Cue::Open && title.Screen == Page::Dossier);
+        assert(title.Move(-1) == Cue::Focus && title.Selection == 2);
+        assert(title.Back() == Cue::Back && title.Selection == 1);
+        title.Move(1);
+        assert(title.Accept() == Cue::Open && title.Screen == Page::Settings);
+        assert(title.Accept() == Cue::None && title.Back() == Cue::Back && title.Selection == 2);
+        puts("PASS: title actions, focus wrap, return, exit confirmation");
+    }
  for(int Rate:{30,60,120}){
   Winter::Jump J;
   for(float Limit:{51.f,1000.f}){

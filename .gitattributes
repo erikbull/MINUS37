@@ -12,3 +12,4 @@
 *.gif binary
 *.webp binary
 *.r16 binary
+*.part[01] binary

@@ -8,6 +8,7 @@
 
 void AFrostHUD::EndPlay(const EEndPlayReason::Type Reason){
  if(Overlay){Overlay->RemoveFromParent();Overlay=nullptr;}
+ StopTitleAudio();
  Super::EndPlay(Reason);
 }
 void UFrostlineWidget::NativeOnInitialized(){

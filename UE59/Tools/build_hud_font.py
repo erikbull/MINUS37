@@ -1,4 +1,4 @@
-"""Make MINUS 37's original tabular ammunition numerals. Requires fonttools 4.x."""
+"""Make MINUS 37's original title and tabular ammunition numerals. Requires fonttools 4.x."""
 from pathlib import Path
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -30,14 +30,27 @@ def glyph(shape):
     return pen.glyph()
 
 
+# Main title uses the same chamfered strokes as the ammunition counter.
+LETTERS = {
+    "M": "0,0 4,0 7,10 10,0 14,0 14,24 10.5,24 10.5,9 8,17 6,17 3.5,9 3.5,24 0,24",
+    "I": "0,0 4,0 4,24 0,24",
+    "N": "0,0 4,0 10.5,15 10.5,0 14,0 14,24 10,24 3.5,9 3.5,24 0,24",
+    "U": "0,0 3.5,0 3.5,20 4.5,21 10.5,21 10.5,0 14,0 14,21 11,24 1,24 0,23",
+    "S": "3,0 13,0 14,1 14,7 10.5,7 10.5,3 4.5,3 3.5,4 3.5,9 14,13 14,21 11,24 1,24 0,23 0,17 3.5,17 3.5,21 9.5,21 10.5,20 10.5,15 0,11 0,3",
+}
+
+
 def build():
     cmap = {48+i: f"d{i}" for i in range(10)}
     glyphs = {".notdef": glyph(""), **{cmap[48+i]: glyph(s) for i, s in enumerate(DIGITS)}}
+    for letter, shape in LETTERS.items():
+        glyphs[letter] = glyph(shape)
+        cmap[ord(letter)] = letter
     fb = FontBuilder(1024, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(cmap)
     fb.setupGlyf(glyphs)
-    fb.setupHorizontalMetrics({name: (544, getattr(g, "xMin", 0)) for name, g in glyphs.items()})
+    fb.setupHorizontalMetrics({name: (224 if name == "I" else 544, getattr(g, "xMin", 0)) for name, g in glyphs.items()})
     fb.setupHorizontalHeader(ascent=896, descent=-128)
     fb.setupNameTable(dict(familyName="Minus37 Gauge", styleName="Regular",
                            fullName="Minus37 Gauge Regular", psName="Minus37Gauge-Regular"))

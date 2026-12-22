@@ -39,6 +39,7 @@ void AFrostHUD::DrawHUD() {
     if (Overlay && (!Player || !Canvas || !Player->UseFrostline || Player->Menu || Player->Game.Bag || Player->Game.Hp <= 0)) Overlay->SetVisibility(ESlateVisibility::Collapsed);
     if (!Player || !Canvas) return;
 
+    if(Player->AtTitle){DrawTitle(*Player);return;}
     Unit = FMath::Max(.5f, FMath::Min(Canvas->SizeX / 1920.f, Canvas->SizeY / 1080.f));
 #if !UE_BUILD_SHIPPING
     if (CaptureIndex >= 0 && DrawCapture()) return;

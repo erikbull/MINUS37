@@ -13,6 +13,10 @@ if not exist "%UE%\Engine\Binaries\Win64\UnrealEditor.exe" goto missing
 if not exist "%UE%\Engine\Build\BatchFiles\Build.bat" goto missing
 if not exist "Content\Runtime\walk.m37" goto extract
 if not exist "Minus37.uproject" goto extract
+if not exist "Content\Scene_Warehouse\Assets\MS\3D\Ind_Fac_Container_Drum_Metal_Worn_01\SM_Ind_Fac_Container_Drum_Metal_Worn_01.uasset" (
+  "%UE%\Engine\Binaries\ThirdParty\Python3\3.13\Win64\python.exe" Tools\restore_drum.py
+  if errorlevel 1 goto extract
+)
 echo Building MINUS 37. The first build can take several minutes.
 echo See Build.log in this folder for details.
 call "%UE%\Engine\Build\BatchFiles\Build.bat" Minus37Editor Win64 Development -Project="%~dp0Minus37.uproject" -WaitMutex -NoHotReloadFromIDE > "%~dp0Build.log" 2>&1
