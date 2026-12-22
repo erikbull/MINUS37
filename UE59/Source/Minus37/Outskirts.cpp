@@ -178,13 +178,13 @@ void AFrostPawn::Outskirts(){
    Piece(Hinge,{S*7.,91,109},{9,17,5},0x776b59,1);
    Piece(WorldRoot,A+FVector(-8,S*60,144),{14,11,288},0x49382a);
   }
-  auto Lamp=[&](FVector Offset,float Power,FLinearColor Color){
+  auto PlaceHouseLamp=[&](FVector Offset,float Power,FLinearColor Color){
    auto* L=NewObject<UPointLightComponent>(this);L->SetMobility(EComponentMobility::Movable);L->SetupAttachment(WorldRoot);
    L->SetRelativeLocation(A+Offset);L->SetLightColor(Color);L->SetIntensity(Power);
    L->SetAttenuationRadius(650);L->SetCastShadows(false);L->RegisterComponent();
   };
-  Lamp({310,-64,212},1650,K%2?FLinearColor(.61f,.72f,1):FLinearColor(1,.65f,.38f));
-  Lamp({-182,-96,270},2050,K%3?FLinearColor(.57f,.72f,1):FLinearColor(1,.58f,.26f));
+  PlaceHouseLamp({310,-64,212},1650,K%2?FLinearColor(.61f,.72f,1):FLinearColor(1,.65f,.38f));
+  PlaceHouseLamp({-182,-96,270},2050,K%3?FLinearColor(.57f,.72f,1):FLinearColor(1,.58f,.26f));
   for(int I=0;I<15;I++){
    double X=Weather.FRandRange(-70,890),Y=I%2?475:-237;
    auto* Drift=Piece(WorldRoot,A+FVector(X,Y,1),{Weather.FRandRange(143,320),Weather.FRandRange(65,150),Weather.FRandRange(23,82)},0xe2eaf1,1);

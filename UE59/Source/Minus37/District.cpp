@@ -541,7 +541,7 @@ void AFrostPawn::VerifyWorld(){
       &&!Clear(B+FVector(0,-95,120),C+FVector(0,-95,120)))Entered++;
   }
   UE_LOG(LogTemp,Display,TEXT("M37 closed doors: %d/%d ruins=%d/%d"),Closed,Doors.Num(),Entered,Ruins.Num());
-  ensureAlways(Closed==40&&Entered==8&&Passed==32);
+  ensureAlways(Doors.Num()>=76&&Closed==Doors.Num()&&Entered==8&&Passed==32);
   ensureAlways(Clear({4900,0,0},{11950,0,0},36)&&!Clear({199900,0,0},{200001,0,0},36));
   for(auto& Door:Doors)Door.Open=Door.Center.Y==1200&&Door.Center.X>0&&Door.Center.X<2000;
   DoorStep(1);
