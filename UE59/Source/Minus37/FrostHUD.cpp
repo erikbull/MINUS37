@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "UI/MenuPresentation.h"
 #include "FrostlineWidget.h"
 #include "CanvasItem.h"
 #include "Engine/Canvas.h"
@@ -67,6 +68,22 @@ void AFrostHUD::DrawHUD() {
         }
         if (Player->WatchBlend > .35f) Dial(Player, Canvas->SizeX);
         DrawPrompts(*Player);
+    }
+    if (!Player->Menu && !Game.Bag && Game.Hp > 0) {
+        const FVector P = Player->GetActorLocation();
+        const int Block = Winter::DistrictBlock(P.X, P.Y);
+        if (Block != LastDistrictBlock) {
+            LastDistrictBlock = Block;
+            LocationNotice = 4;
+        }
+        if (LocationNotice > 0) {
+            const FString Zone = Block < 0 ? FString(TEXT("ВНЕШНИЙ ПЕРИМЕТР"))
+                : FString::Printf(TEXT("СЕВЕРНЫЙ РАЙОН / КВАРТАЛ %02d"), Block + 1);
+            const float Alpha = FMath::Clamp(LocationNotice / .6f, 0.f, 1.f);
+            TextAt(Zone, 64 * Unit, 64 * Unit, 15, FLinearColor(1.f,.55f,.22f,Alpha));
+            TextAt(TEXT("ГЛАВА 01 / ДО ОТБОЯ"), 64 * Unit, 100 * Unit, 25, FLinearColor(1,1,1,Alpha));
+            LocationNotice -= GetWorld()->GetDeltaSeconds();
+        }
     }
     DrawFrameRate(Player->ShowFPS);
 }

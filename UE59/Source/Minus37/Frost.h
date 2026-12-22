@@ -76,6 +76,11 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<UTexture2D> Checkpoint;
     UPROPERTY(Transient)
+    TObjectPtr<UTexture2D> DossierAtlas;
+    int LastDistrictBlock = -2;
+    float LocationNotice = 0.f;
+    TSharedPtr<const FCompositeFont> LogoFont, MenuUIFont, MenuMonoFont;
+    UPROPERTY(Transient)
     TObjectPtr<USoundWaveProcedural> Theme;
     UPROPERTY(Transient)
     TObjectPtr<UAudioComponent> MusicPlayer;
