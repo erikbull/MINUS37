@@ -221,11 +221,13 @@ public:
  UCameraComponent* Eye=nullptr;
  USceneComponent *WorldRoot=nullptr,*Gun=nullptr,*Barrels=nullptr,*Cases[2]={},*Flare=nullptr;
  UDirectionalLightComponent* Sun=nullptr;
+ TArray<FVector> CabinBases;
  TArray<FBox> Blocks;
  TArray<FFrostEnemy> Enemies;
  TArray<FFrostItem> Items;
  USceneComponent* Dressing=nullptr;
  UProceduralMeshComponent* Coat=nullptr;
+ bool FreeFlight=false;
  FVector Travel=FVector::ZeroVector;
  Winter::Jump JumpMotion;
  float ViewAngle=164;
@@ -235,6 +237,10 @@ public:
  void PoseEnemy(FFrostEnemy& E,int Index);
  void City();
  void Valley();
+ void WinterPass();
+ USceneComponent* PassArm=nullptr;
+ bool PassOpen=false;
+ float PassLift=0;
  void FactoryHall();
  float Terrain(double X,double Y)const;
  bool Crossing(double X,double Y)const;

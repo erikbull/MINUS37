@@ -78,6 +78,8 @@ bool AFrostPawn::SaveSession()
     const int Target=CoopSave::Latest(Previous)==0 ? 1 : 0;
     Session.Revision=Previous.Revision+1;
     Session.Cache=HasCache;
+    Session.BarrierOpen=PassOpen;
+    Session.BarrierLift=PassLift;
     for (TActorIterator<AFrostPawn> It(GetWorld());It;++It)
         if (It->Joined) It->Capture(Session.Members.FindOrAdd(It->Member));
     Session.Taken.Reset();
@@ -136,6 +138,9 @@ void AFrostPawn::RestoreDistrict()
         Gate.Slide=Gate.Open ? Session.Gates[I]-1 : -Session.Gates[I];
         Gate.Panel->SetWorldLocation(Gate.Center+FVector(Gate.Slide,0,0));
     }
+    PassOpen=Session.BarrierOpen;
+    PassLift=Session.BarrierLift;
+    if (PassArm) PassArm->SetRelativeRotation({0,0,-85.*FMath::SmoothStep(0.f,1.f,PassLift)});
     RefreshPacks();
 }
 void AFrostPawn::EndPlay(const EEndPlayReason::Type Reason)

@@ -36,7 +36,8 @@ struct FCoopWorld
 {
     int64 Revision = 0;
     int32 Chapter = 1;
-    bool Cache = false;
+    bool Cache = false, BarrierOpen = false;
+    float BarrierLift = 0;
     TArray<FString> Flags;
     TMap<FString,FCoopMember> Members;
     TArray<FCoopMember> Packs;
@@ -44,7 +45,7 @@ struct FCoopWorld
     TArray<float> Doors, Gates;
     friend FArchive& operator<<(FArchive& Ar,FCoopWorld& W)
     {
-        return Ar << W.Revision << W.Chapter << W.Cache << W.Flags << W.Members << W.Packs
+        return Ar << W.Revision << W.Chapter << W.Cache << W.BarrierOpen << W.BarrierLift << W.Flags << W.Members << W.Packs
                   << W.Taken << W.Doors << W.Gates;
     }
 };

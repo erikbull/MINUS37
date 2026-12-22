@@ -107,7 +107,7 @@ void AFrostPawn::ClientSync_Implementation(const TArray<uint8>& Bytes)
     TArray<int32> Taken;
     TArray<uint8> Open;
     TArray<FVector> Locations;
-    Ar << Taken << Open << Locations;
+    Ar << Taken << Open << Locations << PassOpen << PassLift;
     int32 Count=0;
     Ar << Count;
     for (int I=0;I<Count && Enemies.IsValidIndex(I);++I)
@@ -238,7 +238,7 @@ bool AFrostPawn::CoopTick(float D,APlayerController* PC)
         FCoopMember State;
         Capture(State);
         FMemoryWriter Ar(Data);
-        Ar << State << Leader->Session.Chapter << Game.Bag << Hint << Notice << NoticeTime << Smoking << Taken << Open << Locations;
+        Ar << State << Leader->Session.Chapter << Game.Bag << Hint << Notice << NoticeTime << Smoking << Taken << Open << Locations << Leader->PassOpen << Leader->PassLift;
         int32 Count=Leader->Enemies.Num();
         Ar << Count;
         for (const auto& Enemy:Leader->Enemies)

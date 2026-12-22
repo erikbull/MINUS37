@@ -78,7 +78,6 @@ void AFrostPawn::EnterDistrict(){
  }
 #endif
  WorldRoot=Node(nullptr,FVector::ZeroVector);City();Valley();Outfit();
- if(Coop && HasAuthority())RestoreDistrict();
  Gun=Node(Eye,{32,15,-14});Barrels=Node(Gun,{5,0,0});
  Flare=Node(Barrels,{27,0,3.33});
  auto* Flash=NewObject<UPointLightComponent>(this);
@@ -91,5 +90,11 @@ void AFrostPawn::EnterDistrict(){
  Glove=Node(Eye,{33,-12,-23});
  Shell=Node(Glove,{8,0,4});
  Equipment();
+ WinterPass();
+ if(!CheckRun||FParse::Param(FCommandLine::Get(),TEXT("M37Pass"))){
+  Yaw=180;Pitch=2;
+  SetActorLocationAndRotation({-30000,0,Terrain(-30000,0)},{0,180,0});
+ }
+ if(Coop && HasAuthority())RestoreDistrict();
  if(CheckRun&&!HudCheck)VerifyWorld();
 }
