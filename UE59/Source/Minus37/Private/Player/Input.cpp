@@ -64,13 +64,12 @@ void AFrostPawn::InputStep(float D,APlayerController* PC){
  SetActorRotation(FRotator(0,Yaw,0));Eye->SetRelativeRotation(FRotator(Pitch,0,Game.Urge*(Game.Withdrawal?.014:.004)*FMath::Sin(Game.Time*6)));
  FVector P=GetActorLocation();
  FVector Move=GetActorForwardVector()*(int(Down(EKeys::W))-int(Down(EKeys::S)))+GetActorRightVector()*(int(Down(EKeys::D))-int(Down(EKeys::A)));
- Low=Down(EKeys::LeftControl)||Down(EKeys::RightControl);
+ const bool Descend=Down(EKeys::LeftControl)||Down(EKeys::RightControl);
+ Low=!FreeFlight&&Descend;
  Eye->SetRelativeLocation({0,0,FMath::FInterpTo(Eye->GetRelativeLocation().Z,Low?105.:170.,D,10.)});
  bool Sprint=!Low&&Down(EKeys::LeftShift)&&!Down(EKeys::RightMouseButton)&&Down(EKeys::W);
  if(Game.Bag)Move=FVector::ZeroVector;
  const FVector Desired=Move.GetSafeNormal()*Game.Speed(Low,Sprint)*(1-.4*Sight);
- if(!Game.Bag&&!Low&&Tap(EKeys::SpaceBar))JumpMotion.Launch();
- const bool InFlight=JumpMotion.Airborne;
  auto WalkSurface=[this](FVector Point,double Feet){
   for(int I=0;I<UE_ARRAY_COUNT(TimberLots::Centers);I++){
    const auto& Lot=TimberLots::Centers[I];
@@ -87,8 +86,42 @@ void AFrostPawn::InputStep(float D,APlayerController* PC){
    const double Deck=FMath::Min(256.,Run*256./480.);
    if(Feet+32>=Deck)return float(Deck);
   }
+  for(const FVector& Base:CabinBases){
+   const double Edge=FMath::Max(FMath::Abs(Point.X-Base.X),FMath::Abs(Point.Y-Base.Y));
+   if(Edge<690)return float(Base.Z);
+   if(Edge<850)return float(FMath::Lerp(Base.Z,double(Terrain(Point.X,Point.Y)),(Edge-690)/160.));
+  }
   return Terrain(Point.X,Point.Y);
  };
+ if(!Game.Bag&&Tap(EKeys::J)){
+  if(FreeFlight){
+   FVector Ground(P.X,P.Y,WalkSurface(P,P.Z));
+   bool Safe=Crossing(P.X,P.Y);
+   for(int Height:{0,72,144}){
+    FVector At=Ground+FVector(0,0,Height);
+    Safe&=Clear(At,At+FVector(0,0,1),36);
+   }
+   if(Safe){P=Ground;FreeFlight=false;Notify(TEXT("Полёт выключен"));}
+   else Notify(TEXT("Нет места для посадки"));
+  }else{
+   FreeFlight=true;Low=false;Notify(TEXT("Полёт  •  J — посадка"));
+  }
+  Travel=FVector::ZeroVector;JumpMotion={};Stride=0;
+ }
+ if(FreeFlight){
+  if(!Game.Bag){
+   FVector Fly=FRotator(Pitch,Yaw,0).Vector()*(int(Down(EKeys::W))-int(Down(EKeys::S)))+
+    GetActorRightVector()*(int(Down(EKeys::D))-int(Down(EKeys::A)))+
+    FVector::UpVector*(int(Down(EKeys::SpaceBar))-int(Descend));
+   P+=Fly.GetSafeNormal()*D*((Down(EKeys::LeftShift)||Down(EKeys::RightShift))?8500.:1600.);
+   P.X=FMath::Clamp(P.X,-199900.,199900.);P.Y=FMath::Clamp(P.Y,-199900.,199900.);
+   P.Z=FMath::Clamp(P.Z,double(Terrain(P.X,P.Y)),80000.);
+   SetActorLocation(P);
+  }
+  Hint.Empty();Inspect=false;return;
+ }
+ if(!Game.Bag&&!Low&&Tap(EKeys::SpaceBar))JumpMotion.Launch();
+ const bool InFlight=JumpMotion.Airborne;
  const float GroundZ=WalkSurface(P,P.Z);
  P.Z=FMath::Max(P.Z,double(GroundZ));
  if(InFlight){
@@ -154,7 +187,8 @@ void AFrostPawn::InputStep(float D,APlayerController* PC){
  for(auto& Item:Items){
   if(Item.Kind<0)continue;
   double Dist=FVector::Dist2D(P,Item.Root->GetComponentLocation());
-  if(Dist>=260||!Clear(P+FVector(0,0,110),Item.Root->GetComponentLocation()+FVector(0,0,15)))continue;
+  const double ReachHeight=Item.Root->GetComponentLocation().Z-P.Z;
+  if(Dist>=260||ReachHeight< -45||ReachHeight>210||!Clear(P+FVector(0,0,110),Item.Root->GetComponentLocation()+FVector(0,0,15)))continue;
   if(Item.Kind==6){if(Dist<260)Fire=&Item;}
   else if(Dist<Best){Best=Dist;Pick=&Item;}
  }

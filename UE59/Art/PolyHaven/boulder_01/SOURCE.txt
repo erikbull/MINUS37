@@ -1,0 +1,6 @@
+Boulder 01 — Poly Haven, CC0
+https://polyhaven.com/a/boulder_01
+https://polyhaven.com/license
+Source glTF 1K + .bin, diffuse, ARM and OpenGL normal images from https://api.polyhaven.com/files/boulder_01.
+UE import uses Art/import_boulder.py with -run=pythonscript -AllowCommandletRendering -RenderOffscreen.
+The local M_Granite material supports Nanite and instanced static meshes.

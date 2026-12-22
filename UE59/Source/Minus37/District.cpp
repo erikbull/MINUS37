@@ -1,9 +1,12 @@
 #include "Frost.h"
+#include "Private/World/Furniture.h"
+#include "Private/World/HouseFloor.h"
 #include "TimberLots.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
 #include "InputKeyEventArgs.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Camera/CameraComponent.h"
 #include "UnrealClient.h"
@@ -52,15 +55,15 @@ void AFrostPawn::Car(FVector A,uint32 Color){
 }
 
 bool AFrostPawn::Indoors(FVector P)const{
+ for(const FVector& C:CabinBases)
+  if(FMath::Abs(P.X-C.X)<686&&FMath::Abs(P.Y-C.Y)<686)return true;
  if(TimberLots::InYard(P.X,P.Y,686))return true;
  if(FMath::Abs(P.X-91000)<6000 && FMath::Abs(P.Y+119000)<3250 && P.Z<600)return true;
  for(const FVector& A:Ruins){
   FVector Q=P-A;
   if(Q.X>0&&Q.X<830&&Q.Y> -225&&Q.Y<465)return true;
  }
- return FMath::Abs(P.X)<4800&&FMath::Abs(P.Y)<4800&&
-  FMath::Abs(FMath::Fmod(FMath::Abs(P.X),2400.)-1200)<700&&
-  FMath::Abs(FMath::Fmod(FMath::Abs(P.Y),2400.)-1200)<700;
+ return false;
 }
 void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
  auto Lamp=[&](FVector Offset,float Power,float Radius,FLinearColor Tint){
@@ -97,8 +100,10 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
   M->SetMaterial(0,Finish(M,0x92755c,TEXT("Walnut"),.82f,4,4));
   return M;
  };
- Timber({0,0,0},{1380,1380,3});
+ CabinBases.Add(A);
+ Timber({0,0,-3},{1380,1380,6});
  const bool Upper=Type>=20 && TimberLots::Upstairs(Type-20);
+ LayBoards(this,House,Type,Upper);
  const double Attic=Upper?600.:300.;
  Timber({0,0,Attic-1},{1380,1380,6});
  Block({0,0,Attic},{1400,1400,10});
@@ -107,11 +112,36 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
   const FBox Bounds=M->GetStaticMesh()->GetBoundingBox().TransformBy(M->GetRelativeTransform());
   Block(Bounds.GetCenter(),Bounds.GetSize());
  };
- if(Type>=20){
-  Furnish(TEXT("Props/Old_Sofa"),{-338,-588,0},0);
-  Furnish(Type%3?TEXT("Props/Rocking_Chair"):TEXT("Props/Office_Chair"),{185,-183,0},-25);
-  Furnish(TEXT("Props/Wooden_Crate"),{160,553,0},0);
+ FRoomPlacement Place{this,House,A,Blocks};
+ auto Bedding=[&](FVector Position,bool Double){
+  auto* Bed=Node(House,Position);
+  if(!Double)Bed->SetRelativeScale3D({.87,.82,1});
+  Loft(Bed,{{-93,0,38,95,2},{-87,0,40,104,8},{-67,0,40,105,9},{64,0,40,105,9},{88,0,39,103,7},{93,0,38,95,2}},0x9a8b75,TEXT("Hide"),.16,.94f);
+  Loft(Bed,{{-97,23,33,69,2},{-93,23,45,79,6},{-78,21,51,81,5},{-43,21,52,80,6},{-21,24,51,78,5},{2,25,54,79,5},{43,21,52,81,6},{78,22,51,80,5},{92,24,44,77,5},{97,23,31,72,2}},Type%2?0x513a32:0x434d45,TEXT("Hide"),.18,.97f);
+  for(int Side:{-1,1}){
+   auto* Pillow=Node(Bed,{Side*44.,-79,54});
+   Pillow->SetRelativeRotation({0,Side*7.,0});
+   Loft(Pillow,{{-37,0,0,20,1},{-28,0,1,25,7},{-4,0,2,26,10},{26,0,1,25,8},{37,0,0,19,1}},0xb6a994,TEXT("Hide"),.52,.98f);
+  }
+ };
+ const bool Study=Type%3!=1;
+ Place(Type%2?TEXT("Carpet_01"):TEXT("Carpet_02"),{65,-52,0},Type%3?0:4,false,.94,false);
+ Place(Study?TEXT("Desk_01a"):TEXT("Dresser_01a"),{-205,621,0},180);
+ if(Study)Place(Type%2?TEXT("Chair_01"):TEXT("Chair_02"),{-190,519,0},Type%2?-8:13,false);
+ Place(TEXT("Sink_01a"),{620,425,0},90);
+ Place(Type%2?TEXT("Cabinet_02a"):TEXT("Dresser_01a"),{-622,-363,0},-90);
+ if(!Upper){
+  Place(Type%2?TEXT("Bed_01a"):TEXT("Bed_02a"),{223,-538,0},0);
+  Bedding({223,-538,0},Type%2!=0);
+  Place(TEXT("Table_Small_01a"),{390,-616,0},0);
+ }else{
+  Place(TEXT("Couch"),{244,-558,0},0,false,.71);
+  Place(TEXT("Table_Small_01a"),{242,-389,0},0);
  }
+ if(Type%3==2)Place(TEXT("Couch"),{-318,-566,0},0,false,.74);
+ else Furnish(TEXT("Props/Old_Sofa"),{-338,-588,0},0);
+ Place(Type%2?TEXT("Chair_02"):TEXT("Chair_01"),{323,435,0},173,false);
+ if(Type%2)Furnish(TEXT("Props/Wooden_Crate"),{160,553,0},0);
  if(Upper){
   // Open stairwell with a landing at each end.
   Timber({0,-287.5,294},{1380,805,12});
@@ -137,9 +167,20 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
   Timber({-300,200,395},{8,170,8});
   Block({-300,200,350},{8,170,100});
   Lamp({0,-150,532},5200,1100,{1,.73f,.48f});
-  Furnish(TEXT("Props/Old_Sofa"),{0,-552,300},0);
-  Furnish(TEXT("Props/Office_Chair"),{365,-391,300},80);
-  Furnish(TEXT("Props/Wooden_Table_Small"),{500,-391,300},0);
+  Place(Type%3?TEXT("Bed_01a"):TEXT("Bed_02a"),{-369,-532,300},0);
+  Bedding({-369,-532,300},Type%3!=0);
+  Part(TEXT("Props/Mug"),{-180,-610,379},{0,25,0},{1,1,1});
+  Lamp({-195,-564,435},720,415,{1,.57f,.30f});
+  Piece(House,{-207,-619,381},{20,20,4},0x38342b,2);
+  Piece(House,{-207,-619,397},{3,3,32},0x76644f,2);
+  Piece(House,{-207,-619,415},{33,33,31},0xe9b175,3);
+  Furnish(TEXT("Props/Cardboard_Box_Open_1"),{527,529,300},-8);
+  Place(TEXT("Table_Small_01a"),{-191,-615,300},0);
+  Place(TEXT("Carpet_01"),{-205,-235,300},0,false,1,false);
+  Place(TEXT("Dresser_01a"),{600,-319,300},90);
+  Place(TEXT("Desk_01a"),{202,-613,300},0);
+  Place(TEXT("Chair_01"),{216,-505,300},165,false);
+  Place(TEXT("Cabinet_02a"),{42,624,300},180);
   Furnish(TEXT("Props/Wooden_Crate"),{-552,540,300},0);
  }
  const TCHAR* Paint[]={TEXT("Wood_Planks_Painted_Red"),TEXT("Wood_Planks_Painted_Blue"),TEXT("Wood_Planks_Painted_Green"),TEXT("Wood_Planks_Painted")};
@@ -232,6 +273,7 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
   }
   Piece(House,{0,S*708.,0},{1210,156,91},0xdce7f1,1);
   Part(TEXT("Props/Wooden_Table_Small"),{S*330.,S*320.,0},{0,90,0},{1.2,1.7,1.15});
+  Part(S>0?TEXT("Props/Bowl"):TEXT("Props/Mug"),{S*380.,S*325.,96},{0,Type*13.,0},{1,1,1});
   Block({S*330.,S*320.,48},{196,85,96});
   Part(TEXT("Props/Refrigerator_Old"),{S*505.,-S*540.,0},{0,S>0?180.:0.,0},{1,1,1});
   Block({S*505.,-S*540.,93},{82,82,186});
@@ -245,6 +287,66 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
 }
 
 void AFrostPawn::VerifyWorld(){
+ if(HudCheck&&FParse::Param(FCommandLine::Get(),TEXT("M37Flight"))){
+  auto Key=[this](FKey Button,bool Press){
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),Button,Press?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));
+  };
+  if(CheckStage==0&&Game.Time>1){Key(EKeys::J,true);CheckStage++;}
+  else if(CheckStage==1){Key(EKeys::J,false);Key(EKeys::SpaceBar,true);CheckStage++;}
+  else if(CheckStage==2&&Game.Time>2){
+   UE_LOG(LogTemp,Display,TEXT("Flight up=%d z=%.1f"),FreeFlight,GetActorLocation().Z);
+   Key(EKeys::SpaceBar,false);Key(EKeys::LeftControl,true);CheckStage++;
+  }else if(CheckStage==3&&Game.Time>2.4f){
+   UE_LOG(LogTemp,Display,TEXT("Flight down z=%.1f"),GetActorLocation().Z);
+   Key(EKeys::LeftControl,false);Key(EKeys::J,true);CheckStage++;
+  }else if(CheckStage==4&&Game.Time>3){
+   UE_LOG(LogTemp,Display,TEXT("Flight landed=%d z=%.1f"),!FreeFlight,GetActorLocation().Z);
+   CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));CheckStage++;
+  }
+  return;
+ }
+ if(HudCheck&&FParse::Param(FCommandLine::Get(),TEXT("M37Pass"))){
+  if(CheckStage==0&&Game.Time>6){
+   FScreenshotRequest::RequestScreenshot(TEXT("WinterPass.png"),false,false);CheckStage++;
+  }else if(CheckStage==1&&Game.Time>7){
+   SetActorLocation({-32630,0,820});Pitch=0;
+   UE_LOG(LogTemp,Display,TEXT("Pass blocked=%d"),!Clear(GetActorLocation()+FVector(0,0,72),{-32900,0,892},36));
+   UseDoor(true);CheckStage++;
+  }else if(CheckStage==2&&Game.Time>10){
+   UE_LOG(LogTemp,Display,TEXT("Pass open=%d"),Clear(GetActorLocation()+FVector(0,0,72),{-32900,0,892},36));
+   FScreenshotRequest::RequestScreenshot(TEXT("PassGate.png"),false,false);CheckStage++;
+  }else if(CheckStage==3&&Game.Time>11)CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));
+  return;
+ }
+ if(HudCheck && FParse::Param(FCommandLine::Get(),TEXT("M37Rooms"))){
+  const auto& Lot=TimberLots::Centers[0];
+  if(CheckStage==0){
+   SetActorLocation({Lot.X+435,Lot.Y+180,Terrain(Lot.X,Lot.Y)+300});Yaw=-134;Pitch=-14;CheckStage++;
+  }else if(CheckStage==1&&Game.Time>5){
+   FScreenshotRequest::RequestScreenshot(TEXT("WinterLoft.png"),false,false);CheckStage++;
+  }else if(CheckStage==2&&Game.Time>6){
+   SetActorLocation({1200+480,1200-118,0});Yaw=-144;Pitch=-14;CheckStage++;
+  }else if(CheckStage==3&&Game.Time>10){
+   FScreenshotRequest::RequestScreenshot(TEXT("WinterRooms.png"),false,false);CheckStage++;
+  }else if(CheckStage==4&&Game.Time>11){
+   TInlineComponentArray<UHierarchicalInstancedStaticMeshComponent*> Groups(this);
+   for(auto* Group:Groups){
+    if(!Group->GetStaticMesh()||!Group->GetStaticMesh()->GetName().Contains(TEXT("boulder")))continue;
+    for(int I=0;I<Group->GetInstanceCount();I++){
+     FTransform T;Group->GetInstanceTransform(I,T,true);
+     const FVector C=T.TransformPosition(Group->GetStaticMesh()->GetBoundingBox().GetCenter());
+     FVector From=C-FVector(487,0,0);From.Z=Terrain(From.X,From.Y);
+     if(T.GetScale3D().X<1.17||!Clear(From,From+FVector(280,0,0),36))continue;
+     SetActorLocation(From);Yaw=0;Pitch=-12;
+     UE_LOG(LogTemp,Display,TEXT("M37 granite blocked=%d"),!Clear(C-FVector(230,0,0),C,36));break;
+    }
+   }
+   CheckStage++;
+  }else if(CheckStage==5&&Game.Time>16){
+   FScreenshotRequest::RequestScreenshot(TEXT("WinterRocks.png"),false,false);CheckStage++;
+  }else if(CheckStage==6&&Game.Time>17)CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));
+  return;
+ }
  if(HudCheck && FParse::Param(FCommandLine::Get(),TEXT("M37People"))){
   if(CheckStage==0){
    SetActorLocation({0,-780,0});Yaw=90;Pitch=-6;
@@ -506,8 +608,8 @@ void AFrostPawn::VerifyWorld(){
    Door.Open=true;
   }
   DoorStep(1);
-  for(int I=-2;I<2;I++)for(int J=-2;J<2;J++)for(int S:{-1,1}){
-   FVector A(I*2400+1200,J*2400+1200,0),B=A+FVector(S*860,0,0);
+  for(int I=0;I<FMath::Min(16,CabinBases.Num());I++)for(int S:{-1,1}){
+   FVector A=CabinBases[I],B=A+FVector(S*860,0,0);
    bool OK=Clear(B,A,36)&&Clear(B,A,32)&&Indoors(A)&&!Indoors(B);
    for(float Radius:{32.f,32.f*1.12f}){
     FVector From=B;
@@ -542,6 +644,17 @@ void AFrostPawn::VerifyWorld(){
   }
   UE_LOG(LogTemp,Display,TEXT("M37 closed doors: %d/%d ruins=%d/%d"),Closed,Doors.Num(),Entered,Ruins.Num());
   ensureAlways(Doors.Num()>=76&&Closed==Doors.Num()&&Entered==8&&Passed==32);
+  int Furnished=0;
+  for(const FVector& C:CabinBases){
+   // Walk down the centre, then probe solid furniture at waist level.
+   const auto Path=[&](FVector Start,FVector End){return Clear(C+Start,C+End,36);};
+   if(Path({-420,0,72},{420,0,72}) &&
+      !Path({-205,365,72},{-205,625,72}) &&
+      !Path({610,210,72},{610,430,72}) &&
+      !Path({230,-290,52},{230,-565,52}))Furnished++;
+  }
+  UE_LOG(LogTemp,Display,TEXT("M37 furnished rooms: %d/%d"),Furnished,CabinBases.Num());
+  ensureAlways(Furnished==CabinBases.Num());
   ensureAlways(Clear({4900,0,0},{11950,0,0},36)&&!Clear({199900,0,0},{200001,0,0},36));
   for(auto& Door:Doors)Door.Open=Door.Center.Y==1200&&Door.Center.X>0&&Door.Center.X<2000;
   DoorStep(1);

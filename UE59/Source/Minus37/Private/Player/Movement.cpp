@@ -30,6 +30,11 @@
 #include "Serialization/MemoryReader.h"
 #include "Modules/ModuleManager.h"
 bool AFrostPawn::Clear(FVector A,FVector B,float Pad)const{
+ if(PassArm&&FMath::Abs(B.X+32800)<FMath::Abs(A.X-B.X)+100+Pad){
+  const FTransform& T=PassArm->GetComponentTransform();
+  const FVector P=T.InverseTransformPosition(A),Q=T.InverseTransformPosition(B);
+  if(FMath::LineBoxIntersection(FBox(FVector(-6,0,-8),FVector(6,346,8)).ExpandBy(Pad),P,Q,Q-P))return false;
+ }
  for(const auto& Gate:MillGates){
   const FVector P=Gate.Center+FVector(Gate.Slide,0,223);
   const FVector Half(180,12,223);
@@ -61,7 +66,11 @@ void AFrostPawn::Tick(float D){
  auto* Climate=GetWorld()->GetGameState<AValleyWeather>();
  const auto Sky=Climate?Climate->Sample():FValleySky{};
  OutdoorTemp=Sky.Temp;
- ValleyFog->SetFogDensity(Sky.Fog);
+ const double Dusk=1.-FMath::SmoothStep(4500.,13000.,FVector::Dist2D(Origin,FVector(-30000,0,0)));
+ ValleyFog->SetFogDensity(FMath::Lerp(double(Sky.Fog),.205,Dusk));
+ Sun->SetLightColor(FLinearColor(1-.63*Dusk,1-.37*Dusk,1));
+ ValleyFog->SetVolumetricFogEmissive(FLinearColor(.000055f,.000091f,.00016f)*float(Dusk));
+ ValleyFog->SetVolumetricFogExtinctionScale(.23f+.45f*float(Dusk));
  for(int I=0;I<int(820*Sky.Snow);I++){
   auto Wrap=[](double X){return X-1800.*std::floor(X/1800.);};
   double X=Wrap(I*941.+Game.Time*Sky.Wind-Origin.X)-900.;
@@ -89,19 +98,22 @@ void AFrostPawn::Tick(float D){
  Game.Step(D,Hot);
  if(Game.Ammo<Shells)Sound(920,.12f);
  if(Before>0&&!Game.Reload)Sound(460,.15f);
- UpdateEnemies(D);Sun->SetIntensity((.32f+Game.Day()*3.5f)*Sky.Light);
+ UpdateEnemies(D);Sun->SetIntensity((.32f+Game.Day()*3.5f)*Sky.Light*(1-.64*Dusk));
  // Keep virtual shadow pages reusable until the sun moves 0.05 degrees.
- const double Elevation=FMath::GridSnap(-4.-Game.Day()*19,.05);
+ const double Elevation=FMath::GridSnap(FMath::Lerp(-4.-double(Game.Day())*19,-14.,Dusk),.05);
  if(FMath::Abs(Sun->GetComponentRotation().Pitch-Elevation)>.001)
-  Sun->SetWorldRotation({Elevation,-51,0});
+  Sun->SetWorldRotation({Elevation,-51+36*Dusk,0});
  float Kick=FMath::Max(0.f,(Game.Delay-(Game.ScopedGun?.87f:0.f))/.28f);
  auto& PP=Eye->PostProcessSettings;
  PP.bOverride_VignetteIntensity=PP.bOverride_FilmGrainIntensity=PP.bOverride_SceneFringeIntensity=PP.bOverride_ColorSaturation=PP.bOverride_MotionBlurAmount=true;
  PP.bOverride_ColorContrast=true;PP.ColorContrast=FVector4(1,1,1,1.035);
- PP.bOverride_ColorGain=true;PP.ColorGain=FVector4(1.04,1.025,.99,1.04);
- PP.VignetteIntensity=.29f;PP.FilmGrainIntensity=.12f*VHS;PP.SceneFringeIntensity=.22f*VHS;
+ PP.bOverride_ColorGain=true;PP.ColorGain=FVector4(1.04-.105*Dusk,1.025-.025*Dusk,.99+.11*Dusk,1.04);
+ const float TapeStrength=FMath::Clamp(VHS,0.f,1.f);
+ PP.VignetteIntensity=.09f+.035f*TapeStrength;
+ PP.FilmGrainIntensity=.018f*TapeStrength;
+ PP.SceneFringeIntensity=0;
  PP.bOverride_BloomIntensity=true;PP.BloomIntensity=.24f;
- PP.ColorSaturation=FVector4(1,1,1,.63-.06*VHS);PP.MotionBlurAmount=0;
+ PP.ColorSaturation=FVector4(1,1,1,.80-.015*TapeStrength);PP.MotionBlurAmount=0;
  bool Aim=PC->IsInputKeyDown(EKeys::RightMouseButton)&&!Game.Open&&!Game.Bag&&!MovingItem&&Smoking<=0&&Game.Reload<=0;
  Sight=FMath::FInterpTo(Sight,Aim?1.f:0.f,D,12.f);
  WatchBlend=FMath::FInterpConstantTo(WatchBlend,Inspect?1.f:0.f,D,Inspect?2.45f:4.f);
@@ -125,8 +137,16 @@ void AFrostPawn::Tick(float D){
  auto& Clip=Motion[Loading?2:Sight>.5?1:0];
  auto Sample=[&](int K){return FMath::Lerp(double(Clip[J][K]),double(Clip[J+1][K]),Frame-J);};
  double Raise=Loading?Bend:0.;
+ // Rest the shotgun below the sightline on arrival. Input overrides the pose.
+ const double Arrival=Game.Shotgun()&&!Loading&&!Game.Open&&!Aim&&Game.Delay<=0?
+  (1.-FMath::SmoothStep(6.5,7.5,double(Game.Time)))*
+  (1.-FMath::SmoothStep(5.,125.,FVector::Dist2D(Origin,FVector(-30000,0,0)))):0.;
  Gun->SetRelativeLocation({37.-4*Sight+Sample(0),13.*(1-Sight)+Drift+Sample(1)-4*Raise,-10.+6.65*Sight+Bob+Sample(2)+4*Raise});
  Gun->SetRelativeRotation({Sample(3)-Idle*2+Bob+6*Raise,Sample(4)-Idle*10+Drift-17*Raise,Sample(5)-Idle*4-12*Raise});
+ if(Arrival>0){
+  Gun->AddLocalOffset({0,0,-27*Arrival});
+  Gun->AddLocalRotation(FRotator(-25*Arrival,0,0));
+ }
  Barrels->SetRelativeRotation({Sample(6),0,0});
  Flare->SetRelativeLocation({27.,(ShotSide*2-1)*1.78,3.33});
  Animate(D,Aim,Kick);

@@ -1,0 +1,6 @@
+Muddy Tracks, Poly Haven, CC0
+https://polyhaven.com/a/muddy_tracks
+https://polyhaven.com/license
+Downloaded from https://api.polyhaven.com/files/muddy_tracks (2K). Source textures checked against API checksums.
+The game uses the diffuse and DirectX normal maps, with local Snow 03 diffuse and a procedural road mesh.
+Material generation: Art/checkpoint.py (UE Editor Python).
