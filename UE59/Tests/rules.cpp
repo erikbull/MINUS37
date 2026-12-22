@@ -1,9 +1,31 @@
 #include "../Source/Minus37/Public/UI/HudState.h"
 #include "../Source/Minus37/Public/UI/TitleState.h"
+#include "../Source/Minus37/Public/UI/MenuPresentation.h"
 #include <cassert>
 #include <cstdio>
 int main()
 {
+    {
+        using namespace Winter;
+        constexpr int Chunk = 44100 * 4;
+        const int Total = 2 * Chunk + 4;
+        int Position = 0;
+        int Count = 0;
+        while (const int Amount = MenuPcmAmount(Position, Total, Chunk))
+        {
+            assert(Amount > 0 && Amount <= Chunk);
+            Position += Amount;
+            ++Count;
+        }
+        assert(Position == Total && Count == 3 && MenuPcmAmount(Position, Total, Chunk) == 0);
+        assert(MenuPcmAmount(0, 0, Chunk) == 0);
+        assert(DistrictBlock(-4800, -4800) == 0);
+        assert(DistrictBlock(-2400, -4800) == 4);
+        assert(DistrictBlock(0, 0) == 10);
+        assert(DistrictBlock(4799, 4799) == 15);
+        assert(DistrictBlock(4800, 0) == -1 && DistrictBlock(-4801, 0) == -1);
+        puts("PASS: non-looping PCM slices and procedural district boundaries");
+    }
     {
         using namespace Winter;
         TitleState title;

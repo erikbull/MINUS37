@@ -1,4 +1,7 @@
 #include "UI/FrostHUD.h"
+#include "UI/MenuPresentation.h"
+#include "Audio/MenuAudioSession.h"
+#include "Engine/GameInstance.h"
 #include "Components/AudioComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/FileHelper.h"
@@ -22,42 +25,51 @@ USoundWaveProcedural* MenuWave(UObject* Outer, int Channels)
 } // namespace
 void AFrostHUD::InitTitleAudio()
 {
+    auto* Instance = UGameplayStatics::GetGameInstance(this);
+    auto* Session = Instance ? Instance->GetSubsystem<UMinus37MenuAudioSession>() : nullptr;
+    if (Session && Session->HasStarted())
+        return;
     if (!FFileHelper::LoadFileToArray(ThemeSamples, *MenuFile(TEXT("Minus37OST.pcm"))) ||
         ThemeSamples.Num() < TitleRate * 4 || ThemeSamples.Num() % 4)
     {
         UE_LOG(LogTemp, Warning, TEXT("M37 title: missing or invalid soundtrack"));
         return;
     }
-    // Overlap the last 0.8 seconds and the intro for a continuous stereo loop.
-    // The very first playback still begins with the composer's original attack.
-    int16* Samples = reinterpret_cast<int16*>(ThemeSamples.GetData());
-    const int32 Count = ThemeSamples.Num() / 2;
-    const int32 Overlap = TitleRate * 8 / 10 * 2;
-    for (int32 I = 0; I < Overlap; ++I)
-    {
-        const float Weight = 0.5f - 0.5f * FMath::Cos(PI * (I / 2) / (Overlap / 2 - 1));
-        Samples[Count - Overlap + I] =
-            int16(FMath::Lerp(float(Samples[Count - Overlap + I]), float(Samples[I]), Weight));
-    }
+
+    ThemePosition = 0;
     Theme = MenuWave(this, 2);
     PumpTitleAudio();
     MusicPlayer = UGameplayStatics::SpawnSound2D(this, Theme, 1.f);
     if (MusicPlayer)
+    {
         MusicPlayer->SetVolumeMultiplier(Options[0] * Options[1]);
+        if (Session)
+            Session->MarkStarted();
+    }
     UE_LOG(LogTemp, Display, TEXT("M37 title: music bytes=%d voice=%d"), ThemeSamples.Num(), MusicPlayer != nullptr);
 }
 void AFrostHUD::PumpTitleAudio()
 {
     if (!Theme)
         return;
+
     constexpr int32 Second = TitleRate * 4;
-    for (int Chunk=0; Chunk<3 && Theme->GetAvailableAudioByteCount() < Second * 2; ++Chunk)
+
+    for (int Chunk = 0;
+         Chunk < 3 &&
+         ThemePosition < ThemeSamples.Num() &&
+         Theme->GetAvailableAudioByteCount() < Second * 2;
+         ++Chunk)
     {
-        const int32 Amount = FMath::Min(Second, ThemeSamples.Num() - ThemePosition);
-        Theme->QueueAudio(ThemeSamples.GetData() + ThemePosition, Amount);
+        const int32 Amount = Winter::MenuPcmAmount(ThemePosition, ThemeSamples.Num(), Second);
+        if (Amount <= 0)
+            break;
+
+        Theme->QueueAudio(
+            ThemeSamples.GetData() + ThemePosition, Amount
+        );
+
         ThemePosition += Amount;
-        if (ThemePosition >= ThemeSamples.Num())
-            ThemePosition = Second * 8 / 10;
     }
 }
 void AFrostHUD::PlayTitleCue(Winter::Cue Sound)

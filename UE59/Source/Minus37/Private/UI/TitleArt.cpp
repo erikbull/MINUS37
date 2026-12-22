@@ -28,13 +28,23 @@ void AFrostHUD::TitleLabel(const FString& Label, float X, float Y, float Size, F
                            bool Digits)
 {
     const float Points = Size * TitleScale;
-    const auto Font = Digits && Gauge
-                          ? FSlateFontInfo(Gauge, Points)
-                          : FCoreStyle::GetDefaultFontStyle(Heavy ? TEXT("BoldCondensed") : TEXT("Regular"), Points);
+    const bool IsLogo = Label == TEXT("MINUS 37");
+    FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle(
+        Heavy ? TEXT("BoldCondensed") : TEXT("Regular"), Points);
+    if (IsLogo && LogoFont)
+        Font = FSlateFontInfo(LogoFont, Points);
+    else if (Digits && Gauge)
+        Font = FSlateFontInfo(Gauge, Points);
+    else if (Size <= 16.f && MenuMonoFont)
+        Font = FSlateFontInfo(MenuMonoFont, Points);
+    else if (MenuUIFont)
+        Font = FSlateFontInfo(MenuUIFont, Points);
     FCanvasTextItem Text(FVector2D(UnitX + X * TitleScale, UnitY + Y * TitleScale), FText::FromString(Label), Font,
                          Color);
     Text.Font = UEngine::GetMediumFont();
     Text.bCentreY = true;
+    if (IsLogo)
+        Text.EnableShadow(FLinearColor(0, 0, 0, .7f * Color.A), FVector2D(3, 5) * TitleScale);
     Canvas->DrawItem(Text);
 }
 
@@ -93,13 +103,13 @@ void AFrostHUD::TitleBackground()
         else
             DrawRect(FLinearColor(.84f, .92f, 1, A), X * W, Y * H, R, R * 1.28f);
     }
-    const float Dimming = Title.Screen == Winter::Page::Home ? .035f : .54f;
+    const float Dimming = Title.Screen == Winter::Page::Home ? .11f : .60f;
     DrawRect(FLinearColor(.002f, .006f, .01f, Dimming), 0, 0, W, H);
     for (int I = 0; I < 100; ++I)
     {
         const float U = I * .01f;
-        DrawRect(FLinearColor(.001f, .004f, .007f, .44f * (1 - U) * (1 - U)), W * .006f * I, 0, W * .006f, H);
-        DrawRect(FLinearColor(0, 0, .002f, .58f * U * U), 0, H * (.72f + .0028f * I), W, H * .0028f);
+        DrawRect(FLinearColor(.001f, .004f, .007f, .68f * (1 - U) * (1 - U)), W * .006f * I, 0, W * .006f, H);
+        DrawRect(FLinearColor(0, 0, .002f, .72f * U * U), 0, H * (.72f + .0028f * I), W, H * .0028f);
     }
 }
 
@@ -121,10 +131,11 @@ void AFrostHUD::TitleDossier(float Alpha, float Offset)
     TitleBox(X + 46, 274, 547, 1, Fade(Carbon, .6f * Alpha));
     TitleLabel(Head[I], X + 46, 335, 36, Ink, true);
     TitleLabel(FString::Printf(TEXT("0%d"), I + 1), X + 535, 329, 32, Fade({.46f, .047f, .012f}, Alpha), true, true);
-    const float U[] = {.31f, .44f, .655f}, V[] = {.37f, .12f, .51f};
-    if (Checkpoint)
-        DrawTexture(Checkpoint, UnitX + (X + 46) * TitleScale, UnitY + 389 * TitleScale, 547 * TitleScale,
-                    232 * TitleScale, U[I], V[I], .335f, .252f, FLinearColor(1, .9f, .77f, Alpha));
+    const float U[] = {.005f, .338f, .005f}, V[] = {.046f, .713f, .379f};
+    if (DossierAtlas)
+        DrawTexture(DossierAtlas, UnitX + (X + 46) * TitleScale, UnitY + 389 * TitleScale,
+                    547 * TitleScale, 232 * TitleScale, U[I], V[I], .32f, .24f,
+                    FLinearColor(1, 1, 1, Alpha));
     for (int J = 0; J < 3; J++)
         TitleLabel(Lines[I][J], X + 46, 686 + J * 37, 18, Ink);
     TitleBox(X + 46, 823, 547, 1, Fade(Carbon, .38f * Alpha));
@@ -142,13 +153,12 @@ void AFrostHUD::PaintTitle()
     const float L = 129 - Shift;
     const auto Paper = Fade(SnowInk, Alpha), Gold = Fade(Ember, Alpha);
     TitleBox(L, 190, 49, 2, Gold);
-    TitleLabel(Home ? TEXT("С Е В Е Р Н Ы Й    Р А Й О Н     /     − 3 7  ° C")
+    TitleLabel(Home ? TEXT("ГЛАВА 01  /  ДО ОТБОЯ")
                     : TEXT("M I N U S    3 7     /     С Е В Е Р"),
                L + 67, 190, 15, Gold);
     if (Home)
     {
-        TitleLabel(TEXT("MINUS"), L - 8, 322, 139, Paper, true, true);
-        TitleLabel(TEXT("37"), L + 458, 322, 139, Paper, true, true);
+        TitleLabel(TEXT("MINUS 37"), L - 8, 322, 106, Paper, true);
     }
     else
     {
@@ -166,6 +176,7 @@ void AFrostHUD::PaintTitle()
     const TCHAR* Exit[] = {TEXT("Остаться"), TEXT("Выйти")};
     const float Width = Settings ? 880 : 535;
     const float Y = 492 + RowPosition * 76;
+    TitleBox(L, Y, Width, 75, Fade(Carbon, .56f * Alpha));
     for (int J = 0; J < 54; ++J)
     {
         TitleBox(L + Width * J / 54, Y, Width / 54, 75, Fade(Ember, Alpha * .146f * (1 - J / 54.f)));
@@ -203,7 +214,7 @@ void AFrostHUD::PaintTitle()
     }
     if (Home)
     {
-        TitleLabel(TEXT("П Е Р И М Е Т Р     /     К П П   0 1"), L, 1000, 14, Fade(Pale, Alpha));
+        TitleLabel(TEXT("СЮЖЕТНАЯ ПЕСОЧНИЦА  /  ВЕЛЬМАР"), L, 1000, 14, Fade(Pale, Alpha));
     }
     else
     {
