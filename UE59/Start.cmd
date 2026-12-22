@@ -18,7 +18,9 @@ echo See Build.log in this folder for details.
 call "%UE%\Engine\Build\BatchFiles\Build.bat" Minus37Editor Win64 Development -Project="%~dp0Minus37.uproject" -WaitMutex -NoHotReloadFromIDE > "%~dp0Build.log" 2>&1
 if errorlevel 1 goto failed
 if /i "%~1"=="--build-only" exit /b 0
-start "" "%UE%\Engine\Binaries\Win64\UnrealEditor.exe" "%~dp0Minus37.uproject" -game -windowed -ResX=1920 -ResY=1080 -ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocol.ModelContextProtocolSettings]:bAutoStartServer=False
+set "DISPLAY_MODE=-windowed -ResX=1920 -ResY=1080"
+if /i "%~1"=="--1440p" set "DISPLAY_MODE=-fullscreen -ResX=2560 -ResY=1440 -ExecCmds="r.ScreenPercentage 100,r.Lumen.Reflections.AsyncCompute 1,r.SceneDepthHZBAsyncCompute 1,r.VolumetricRenderTarget.PreferAsyncCompute 1,r.VolumetricCloud.ApplyFogLate 1""
+start "" "%UE%\Engine\Binaries\Win64\UnrealEditor.exe" "%~dp0Minus37.uproject" -game %DISPLAY_MODE% -ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocol.ModelContextProtocolSettings]:bAutoStartServer=False
 exit /b 0
 :failed
 type "%~dp0Build.log"

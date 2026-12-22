@@ -1,4 +1,6 @@
 #include "Frost.h"
+#include "TimberLots.h"
+#include "ValleyWeather.h"
 #include "FrostlineWidget.h"
 #include "Misc/CommandLine.h"
 #include "UnrealClient.h"
@@ -29,7 +31,7 @@
 #include "Modules/ModuleManager.h"
 IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, Minus37, "Minus37");
 
-AFrostMode::AFrostMode(){DefaultPawnClass=AFrostPawn::StaticClass();HUDClass=AFrostHUD::StaticClass();}
+AFrostMode::AFrostMode(){DefaultPawnClass=AFrostPawn::StaticClass();HUDClass=AFrostHUD::StaticClass();GameStateClass=AValleyWeather::StaticClass();}
 AFrostPawn::AFrostPawn(){
  PrimaryActorTick.bCanEverTick=true;
  SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Body")));
@@ -91,7 +93,7 @@ void AFrostPawn::City(){
  auto* Sky=NewObject<USkyAtmosphereComponent>(this);Sky->SetupAttachment(WorldRoot);Sky->RegisterComponent();
  auto* Bounce=NewObject<USkyLightComponent>(this);Bounce->SetupAttachment(WorldRoot);Bounce->SetMobility(EComponentMobility::Movable);Bounce->RegisterComponent();
  Bounce->SetIntensity(2.35f);Bounce->RecaptureSky();
- auto* Fog=NewObject<UExponentialHeightFogComponent>(this);Fog->SetupAttachment(WorldRoot);Fog->SetFogDensity(.32f);Fog->SetFogHeightFalloff(.19f);Fog->SetVolumetricFog(true);Fog->SetVolumetricFogDistance(10500);Fog->SetVolumetricFogExtinctionScale(.23f);Fog->RegisterComponent();
+ auto* Fog=NewObject<UExponentialHeightFogComponent>(this);ValleyFog=Fog;Fog->SetupAttachment(WorldRoot);Fog->SetFogDensity(.32f);Fog->SetFogHeightFalloff(.19f);Fog->SetVolumetricFog(true);Fog->SetVolumetricFogDistance(10500);Fog->SetVolumetricFogExtinctionScale(.23f);Fog->RegisterComponent();
  FRandomStream Random(37);
  const uint32 Wall[]={0x475f65,0x885749,0x4c6079,0x967855};
  for(int I=-2;I<=2;I++){
@@ -185,7 +187,7 @@ void AFrostPawn::BeginPlay(){
  GConfig->GetBool(TEXT("Minus37"),TEXT("PinCritical"),PinCritical,GGameUserSettingsIni);
  GConfig->GetBool(TEXT("Minus37"),TEXT("FPS"),ShowFPS,GGameUserSettingsIni);
  if(HudCheck){ShowFPS=false;HudScale=1;PinCritical=true;}
- WorldRoot=Node(nullptr,FVector::ZeroVector);City();Outfit();
+ WorldRoot=Node(nullptr,FVector::ZeroVector);City();Valley();Outfit();
  Gun=Node(Eye,{32,15,-14});Barrels=Node(Gun,{5,0,0});
  Flare=Node(Barrels,{27,0,3.33});
  auto* Flash=NewObject<UPointLightComponent>(this);
@@ -201,7 +203,12 @@ void AFrostPawn::BeginPlay(){
  if(CheckRun&&!HudCheck)VerifyWorld();
 }
 bool AFrostPawn::Clear(FVector A,FVector B,float Pad)const{
- if(B.X< -6000||B.X>12000||FMath::Abs(B.Y)>6000)return false;
+ for(const auto& Gate:MillGates){
+  const FVector P=Gate.Center+FVector(Gate.Slide,0,223);
+  const FVector Half(180,12,223);
+  if(FMath::LineBoxIntersection(FBox(P-Half,P+Half).ExpandBy(Pad),A,B,B-A))return false;
+ }
+ if(FMath::Max(FMath::Abs(B.X),FMath::Abs(B.Y))>199950)return false;
  for(const auto& Door:Doors){
   if(FMath::Min(A.X,B.X)>Door.Center.X+220+Pad||FMath::Max(A.X,B.X)<Door.Center.X-220-Pad||
      FMath::Min(A.Y,B.Y)>Door.Center.Y+220+Pad||FMath::Max(A.Y,B.Y)<Door.Center.Y-220-Pad)continue;
@@ -210,6 +217,10 @@ bool AFrostPawn::Clear(FVector A,FVector B,float Pad)const{
   if(FMath::LineBoxIntersection(FBox(FVector(-6,0,-1),FVector(6,Door.Width,Door.Height)).ExpandBy(Pad),Start,End,End-Start))return false;
  }
  for(const FBox& Box:Blocks)if(FMath::LineBoxIntersection(Box.ExpandBy(Pad),A,B,B-A))return false;
+ for(int X=FMath::FloorToInt((FMath::Min(A.X,B.X)-Pad-20)/2000);X<=FMath::FloorToInt((FMath::Max(A.X,B.X)+Pad+20)/2000);X++)
+  for(int Y=FMath::FloorToInt((FMath::Min(A.Y,B.Y)-Pad-20)/2000);Y<=FMath::FloorToInt((FMath::Max(A.Y,B.Y)+Pad+20)/2000);Y++)
+   if(const auto* Cell=PineCells.Find(FIntPoint(X,Y)))
+    for(const auto& Trunk:*Cell)if(FMath::LineBoxIntersection(Trunk.ExpandBy(Pad),A,B,B-A))return false;
  return true;
 }
 void AFrostPawn::Noise(float Radius){
@@ -261,6 +272,8 @@ void AFrostPawn::UpdateEnemies(float D){
    Rotation.Roll=FMath::Min(89.,Rotation.Roll+D*160);E.Root->SetRelativeRotation(Rotation);continue;
   }
   FVector A=E.Root->GetComponentLocation();double Dist=(A-P).Size();
+  if((E.Frame<16 && Dist<1400) || (E.Frame>=16 && Dist>=1650))
+   PoseEnemy(E,E.Frame%16);
   E.Attack-=D;E.Memory-=D;
   if(Friendly){
    // A sound can draw attention, but never start pursuit or an attack.
@@ -340,18 +353,58 @@ void AFrostPawn::InputStep(float D,APlayerController* PC){
  bool Sprint=!Low&&Down(EKeys::LeftShift)&&!Down(EKeys::RightMouseButton)&&Down(EKeys::W);
  if(Game.Bag)Move=FVector::ZeroVector;
  const FVector Desired=Move.GetSafeNormal()*Game.Speed(Low,Sprint)*(1-.4*Sight);
- Travel=FMath::VInterpConstantTo(Travel,Desired,D,Move.IsNearlyZero()?6800.:4900.);
+ if(!Game.Bag&&!Low&&Tap(EKeys::SpaceBar))JumpMotion.Launch();
+ const bool InFlight=JumpMotion.Airborne;
+ auto WalkSurface=[this](FVector Point,double Feet){
+  for(int I=0;I<UE_ARRAY_COUNT(TimberLots::Centers);I++){
+   const auto& Lot=TimberLots::Centers[I];
+   if(!TimberLots::Upstairs(I) || FMath::Abs(Point.X-Lot.X)>690 || FMath::Abs(Point.Y-Lot.Y)>690)continue;
+   const float Base=Terrain(Lot.X,Lot.Y);
+   if(FMath::Abs(Point.Y-Lot.Y-200)<85){
+    const double Step=FMath::Clamp((Point.X-Lot.X+300)*.5,0.,300.);
+    if(Feet>=Base+Step-30 && (Step>0 || Feet<Base+150))return float(Base+Step);
+   }
+   if(Feet>Base+220)return Base+300;
+  }
+  const double Run=3360.-FMath::Abs(Point.X-91000.);
+  if(Run>0 && FMath::Abs(FMath::Abs(Point.Y+119000.)-2450.)<80){
+   const double Deck=FMath::Min(256.,Run*256./480.);
+   if(Feet+32>=Deck)return float(Deck);
+  }
+  return Terrain(Point.X,Point.Y);
+ };
+ const float GroundZ=WalkSurface(P,P.Z);
+ P.Z=FMath::Max(P.Z,double(GroundZ));
+ if(InFlight){
+  // Keep the standing clearance even when crouch is pressed mid-flight.
+  float Limit=1000;
+  for(const FBox& Box:Blocks){
+   if(Box.Min.Z>=GroundZ+180&&P.X>=Box.Min.X-36&&P.X<=Box.Max.X+36&&
+      P.Y>=Box.Min.Y-36&&P.Y<=Box.Max.Y+36)
+    Limit=FMath::Min(Limit,float(Box.Min.Z-181));
+  }
+  P.Z=GroundZ+JumpMotion.Step(P.Z-GroundZ,D,Limit-GroundZ);
+ }
+ Travel=FMath::VInterpConstantTo(Travel,Desired,D,InFlight?850.:(Move.IsNearlyZero()?6800.:4900.));
  FVector Delta=Travel*D;
  FVector Start=P;
  for(int I=0;I<2;I++){
   FVector Q=P;Q[I]+=Delta[I];
-  if(Clear(P,Q,36))P=Q;else Travel[I]=0;
+  const FVector Head(0,0,144);
+  const float Rise=WalkSurface(Q,P.Z)-WalkSurface(P,P.Z);
+  Q.Z+=Rise;
+  const FVector Waist(0,0,72);
+  if(Delta[I]==0)continue;
+  if(Crossing(Q.X,Q.Y)&&Rise<2+FMath::Abs(Delta[I])*.95 &&
+     Clear(P,Q,36) && Clear(P+Waist,Q+Waist,36) &&
+     ((Low&&!InFlight) || Clear(P+Head,Q+Head,36)))P=Q;else Travel[I]=0;
  }
  SetActorLocation(P);
  float Distance=float((P-Start).Size2D());
- Stride=FMath::FInterpTo(Stride,FMath::Min(1.25f,float(Travel.Size2D()/570.)),D,12.f);
- Gait+=Distance*(Low?.018f:.0149f);
- if(Distance>.001&&Game.Time>=Foot){Foot=Game.Time+(Sprint?.31f:.51f);Noise(Winter::StepNoise(Low,Sprint));}
+ Stride=FMath::FInterpTo(Stride,InFlight?0.f:FMath::Min(1.25f,float(Travel.Size2D()/570.)),D,12.f);
+ if(!InFlight)Gait+=Distance*(Low?.018f:.0149f);
+ if(InFlight&&!JumpMotion.Airborne){Noise(1450);Foot=Game.Time+.22f;}
+ else if(!InFlight&&Distance>.001&&Game.Time>=Foot){Foot=Game.Time+(Sprint?.31f:.51f);Noise(Winter::StepNoise(Low,Sprint));}
  if(Smoking>0||MovingItem||Game.Reload>0){Inspect=false;Hint.Empty();return;}
  if(!Game.Bag&&Tap(EKeys::T))CheckUntil=Game.Time+2.6f;
  Inspect=!Game.Bag&&(Down(EKeys::T)||Game.Time<CheckUntil);
@@ -403,7 +456,7 @@ void AFrostPawn::InputStep(float D,APlayerController* PC){
  if(Fire)Hint+=FString::Printf(TEXT("    G   +40 с    Осталось %.0f с"),Fire->Fuel);
  if(Tap(EKeys::G)&&Game.Lighters>0){
   if(Fire&&Game.Wood){Game.Wood--;Fire->Fuel+=40;}
-  else if(!Fire&&Game.Wood>=3&&Clear(P,P+GetActorForwardVector()*160,45)){Game.Wood-=3;FirePit(P+GetActorForwardVector()*160,false);}
+  else if(!Fire&&!JumpMotion.Airborne&&Game.Wood>=3&&Clear(P,P+GetActorForwardVector()*160,45)){Game.Wood-=3;FirePit(P+GetActorForwardVector()*160,false);}
  }
 }
 void AFrostPawn::Tick(float D){
@@ -414,9 +467,13 @@ void AFrostPawn::Tick(float D){
  if(CheckRun)VerifyWorld();
  const FVector Origin=GetActorLocation();
  // Deterministic local snow field, wrapping with the player.
- for(int I=0;I<380;I++){
+ auto* Climate=GetWorld()->GetGameState<AValleyWeather>();
+ const auto Sky=Climate?Climate->Sample():FValleySky{};
+ OutdoorTemp=Sky.Temp;
+ ValleyFog->SetFogDensity(Sky.Fog);
+ for(int I=0;I<int(820*Sky.Snow);I++){
   auto Wrap=[](double X){return X-1800.*std::floor(X/1800.);};
-  double X=Wrap(I*941.+Game.Time*29.-Origin.X)-900.;
+  double X=Wrap(I*941.+Game.Time*Sky.Wind-Origin.X)-900.;
   double Y=Wrap(I*367.+Game.Time*12.-Origin.Y)-900.;
   double Z=Wrap(I*489.-Game.Time*(210.+I%70))*.38;
   if(!Indoors(Origin+FVector(X,Y,Z)))DrawDebugPoint(GetWorld(),Origin+FVector(X,Y,Z),1.6f,FColor(217,235,255),false,0.f);
@@ -441,8 +498,11 @@ void AFrostPawn::Tick(float D){
  Game.Step(D,Hot);
  if(Game.Ammo<Shells)Sound(920,.12f);
  if(Before>0&&!Game.Reload)Sound(460,.15f);
- UpdateEnemies(D);Sun->SetIntensity(.32f+Game.Day()*3.5f);
- Sun->SetWorldRotation({-4.-Game.Day()*19,-51,0});
+ UpdateEnemies(D);Sun->SetIntensity((.32f+Game.Day()*3.5f)*Sky.Light);
+ // Keep virtual shadow pages reusable until the sun moves 0.05 degrees.
+ const double Elevation=FMath::GridSnap(-4.-Game.Day()*19,.05);
+ if(FMath::Abs(Sun->GetComponentRotation().Pitch-Elevation)>.001)
+  Sun->SetWorldRotation({Elevation,-51,0});
  float Kick=FMath::Max(0.f,(Game.Delay-(Game.ScopedGun?.87f:0.f))/.28f);
  auto& PP=Eye->PostProcessSettings;
  PP.bOverride_VignetteIntensity=PP.bOverride_FilmGrainIntensity=PP.bOverride_SceneFringeIntensity=PP.bOverride_ColorSaturation=PP.bOverride_MotionBlurAmount=true;

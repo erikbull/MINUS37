@@ -34,6 +34,8 @@ class AFrostMode : public AGameModeBase {
  GENERATED_BODY()
 public:
  AFrostMode();
+ UFUNCTION(BlueprintCallable,Category="Terrain")
+ static bool BuildValley(UWorld* World,UMaterialInterface* Material,float Range,float Base);
 };
 class AFrostPawn;
 struct FCompositeFont;
@@ -97,6 +99,13 @@ public:
  USceneComponent* Watch=nullptr;
  void MakeWatch();
  TArray<FWinterDoor> Doors;
+ struct FMillGate {
+  USceneComponent* Panel;
+  FVector Center;
+  bool Open=false;
+  float Slide=0;
+ };
+ TArray<FMillGate> MillGates;
  USceneComponent *Sidearm=nullptr,*Slide=nullptr,*Mag=nullptr,*SmokeStick=nullptr,*Spark=nullptr,*MovingItem=nullptr;
  struct FDrop{FVector P,V;float Life;};
  TArray<FDrop> Spray;
@@ -139,12 +148,21 @@ public:
  USceneComponent* Dressing=nullptr;
  UProceduralMeshComponent* Coat=nullptr;
  FVector Travel=FVector::ZeroVector;
+ Winter::Jump JumpMotion;
  float ViewAngle=164;
  USceneComponent* Node(USceneComponent* Parent,FVector Loc);
  UStaticMeshComponent* Piece(USceneComponent* Parent,FVector Loc,FVector Size,uint32 RGB,int Shape=0);
  void Outfit();
  void PoseEnemy(FFrostEnemy& E,int Index);
  void City();
+ void Valley();
+ void FactoryHall();
+ float Terrain(double X,double Y)const;
+ bool Crossing(double X,double Y)const;
+ TArray<uint8> Relief;
+ TMap<FIntPoint,TArray<FBox>> PineCells;
+ float OutdoorTemp=-37;
+ class UExponentialHeightFogComponent* ValleyFog=nullptr;
  void Outskirts();
  TArray<FVector> Ruins;
  TArray<FVector> StreetTrees;

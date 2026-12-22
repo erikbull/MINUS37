@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "TimberLots.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
 #include "InputKeyEventArgs.h"
@@ -51,6 +52,8 @@ void AFrostPawn::Car(FVector A,uint32 Color){
 }
 
 bool AFrostPawn::Indoors(FVector P)const{
+ if(TimberLots::InYard(P.X,P.Y,686))return true;
+ if(FMath::Abs(P.X-91000)<6000 && FMath::Abs(P.Y+119000)<3250 && P.Z<600)return true;
  for(const FVector& A:Ruins){
   FVector Q=P-A;
   if(Q.X>0&&Q.X<830&&Q.Y> -225&&Q.Y<465)return true;
@@ -92,19 +95,78 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
  auto Timber=[&](FVector P,FVector Size){
   auto* M=Piece(House,P,Size,Color);
   M->SetMaterial(0,Finish(M,0x92755c,TEXT("Walnut"),.82f,4,4));
+  return M;
  };
  Timber({0,0,0},{1380,1380,3});
- Timber({0,0,299},{1380,1380,6});
- Block({0,0,300},{1400,1400,10});
+ const bool Upper=Type>=20 && TimberLots::Upstairs(Type-20);
+ const double Attic=Upper?600.:300.;
+ Timber({0,0,Attic-1},{1380,1380,6});
+ Block({0,0,Attic},{1400,1400,10});
+ auto Furnish=[&](const TCHAR* Name,FVector Offset,double Angle){
+  auto* M=Part(Name,Offset,{0,Angle,0},{1,1,1});
+  const FBox Bounds=M->GetStaticMesh()->GetBoundingBox().TransformBy(M->GetRelativeTransform());
+  Block(Bounds.GetCenter(),Bounds.GetSize());
+ };
+ if(Type>=20){
+  Furnish(TEXT("Props/Old_Sofa"),{-338,-588,0},0);
+  Furnish(Type%3?TEXT("Props/Rocking_Chair"):TEXT("Props/Office_Chair"),{185,-183,0},-25);
+  Furnish(TEXT("Props/Wooden_Crate"),{160,553,0},0);
+ }
+ if(Upper){
+  // Open stairwell with a landing at each end.
+  Timber({0,-287.5,294},{1380,805,12});
+  Timber({0,487.5,294},{1380,405,12});
+  for(int Side:{-1,1}){
+   Timber({Side*495.,200,294},{390,170,12});
+   for(int Bay=-1;Bay<=1;Bay++){
+    Part(TEXT("Modular/Wall_Window_2_4m"),{Side*688.,Bay*460.,300},{0,Side>0?0.:180.,0},{1,1.15,1});
+    Part(Bay?TEXT("Modular/Wall_Window_4m"):TEXT("Modular/Wall_4m"),{Bay*460.,Side*688.,300},{0,Side*90.,0},{1,1.15,1});
+   }
+   Block({Side*688.,0,450},{24,1400,300});
+   Block({0,Side*688.,450},{1400,24,300});
+   const double RailY=200+Side*85.;
+   Timber({0,RailY,397},{612,8,8});
+   Block({0,RailY,200},{608,10,400});
+   for(int J=0;J<=10;J++)Timber({J*60.-300,RailY,349},{6,6,98});
+   Timber({0,RailY,150},{671,9,23})->SetRelativeRotation({26.565,0,0});
+  }
+  for(int Step=0;Step<20;Step++){
+   Timber({Step*30.-285,200,Step*15.+11},{31,170,8});
+   Timber({Step*30.-300,200,Step*15.+7.5},{4,170,15});
+  }
+  Timber({-300,200,395},{8,170,8});
+  Block({-300,200,350},{8,170,100});
+  Lamp({0,-150,532},5200,1100,{1,.73f,.48f});
+  Furnish(TEXT("Props/Old_Sofa"),{0,-552,300},0);
+  Furnish(TEXT("Props/Office_Chair"),{365,-391,300},80);
+  Furnish(TEXT("Props/Wooden_Table_Small"),{500,-391,300},0);
+  Furnish(TEXT("Props/Wooden_Crate"),{-552,540,300},0);
+ }
  const TCHAR* Paint[]={TEXT("Wood_Planks_Painted_Red"),TEXT("Wood_Planks_Painted_Blue"),TEXT("Wood_Planks_Painted_Green"),TEXT("Wood_Planks_Painted")};
  auto* Siding=LoadObject<UMaterialInterface>(nullptr,*FString::Printf(TEXT("/Game/Modular_Rural_Cabin/Materials/Instances/%s"),Paint[(Type+Type/4)%4]));
- const double Rise=H>=1200?1.82:1.55;
- const double Peak=300+174*Rise;
+ const double Rise=Type>=20?1.35+.32*(Type%4):(H>=1200?1.82:1.55);
+ if(Type>=20){
+  const int Face=Type%2?1:-1;
+  const double Width=Type%3==0?800:400;
+  Part(Width==800?TEXT("Modular/Porch_Roof_8x4m"):TEXT("Modular/Porch_Roof_4x4m"),
+       {Face*688.,0,313},{0,Face*90.,0},{1,1,1});
+  for(int Post:{-1,1}){
+   Block({Face*1060.,Post*(Width*.5-12),139},{16,16,280});
+   Piece(House,{Face*1060.,Post*(Width*.5-12),-32},{34,34,142},0x5c5246);
+  }
+  if(Type%3==2){
+   Furnish(TEXT("Props/Caravan"),{0,1370,0},90);
+  }
+  for(int Panel=0;Panel<3+Type%4;Panel++){
+   Furnish(TEXT("Props/Fence_Old_1_2m"),{Panel*198.-510,-1030,-18},0);
+  }
+ }
+ const double Peak=Attic+174*Rise;
  double FlueX=Type%2?354.:-354.;
  Part(TEXT("Props/Metal_Chimney_1"),{FlueX,-264,Peak-76},{0,0,0},{1.6,1.6,1.65});
  Piece(House,{FlueX,-264,Peak+140},{57,54,10},0xe3ecf2,1);
  for(int I=-1;I<=1;I++){
-  Part(I<0?TEXT("Modular/Roof_End_Left_4m"):I>0?TEXT("Modular/Roof_End_Right_4m"):TEXT("Modular/Roof_4m"),{I*460.,0,300},{0,0,0},{1.15,3.45,Rise});
+  Part(I<0?TEXT("Modular/Roof_End_Left_4m"):I>0?TEXT("Modular/Roof_End_Right_4m"):TEXT("Modular/Roof_4m"),{I*460.,0,Attic},{0,0,0},{1.15,3.45,Rise});
  }
  for(int S:{-1,1}){
   for(int I=-1;I<=1;I++){
@@ -115,7 +177,8 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
      if(Mat&&Siding&&Mat->GetName()==TEXT("Wood_Planks_Painted"))M->SetMaterial(Slot,Siding);
     }
    };
-   Wall(I?TEXT("Modular/Wall_Window_4m"):TEXT("Modular/Wall_Door_4m"),{S*688.,I*460.,0},S>0?0:180);
+   const TCHAR* Window=Type>=20 && (Type+I+S)%2?TEXT("Modular/Wall_Window_2_4m"):TEXT("Modular/Wall_Window_4m");
+   Wall(I?Window:TEXT("Modular/Wall_Door_4m"),{S*688.,I*460.,0},S>0?0:180);
    Wall((Type+I+S)%3?TEXT("Modular/Wall_Window_4m"):TEXT("Modular/Wall_4m"),{I*460.,S*688.,0},S*90.);
    if(I&&(Type+I+S)%3){
     Piece(House,{I*460.,S*703.,96},{142,32,12},0xe1eaf2,1);
@@ -126,16 +189,16 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
   Block({0,S*688.,150},{1400,24,300});
   // The roof end modules have exposed rafters. Close the attic with weathered boards.
   constexpr int Courses=14;
-  const double Course=(Peak-300)/Courses;
+  const double Course=(Peak-Attic)/Courses;
   for(int Row=0;Row<Courses;Row++){
    double Width=688.*(Courses-Row)/Courses;
-   double Z=300+Course*(Row+.5);
+   double Z=Attic+Course*(Row+.5);
    for(int Half:{-1,1})
     Part(TEXT("Props/Old_Planks_Plank_1"),{S*686.,Half*Width*.5,Z},
      {0,90,90},{(Width+4)/151.,(Course+4)/7.4,2});
    Block({S*686.,0,Z},{12,Width*2,Course});
   }
-  Part(TEXT("Props/Old_Planks_Plank_1"),{S*694.,0,(Peak+300)*.5},{90,0,0},{(Peak-300)/152.,2.2,2});
+  Part(TEXT("Props/Old_Planks_Plank_1"),{S*694.,0,(Peak+Attic)*.5},{90,0,0},{(Peak-Attic)/152.,2.2,2});
   for(int T:{-1,1}){
    Block({S*688.,T*379.,150},{24,642,300});
    Piece(House,{S*720.,T*450.,0},{144,454,76},0xd8e7f2,1);
@@ -182,6 +245,186 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
 }
 
 void AFrostPawn::VerifyWorld(){
+ if(HudCheck && FParse::Param(FCommandLine::Get(),TEXT("M37People"))){
+  if(CheckStage==0){
+   SetActorLocation({0,-780,0});Yaw=90;Pitch=-6;
+   SpawnMob({-56,-536,0},false);
+   SpawnMob({67,-484,0},true);
+   for(int I=Enemies.Num()-2;I<Enemies.Num();I++){
+    Enemies[I].Root->SetRelativeRotation({0,-90,0});
+    Enemies[I].Memory=0;
+   }
+   CheckStage++;
+  }else if(CheckStage==1 && Game.Time>5){
+   FScreenshotRequest::RequestScreenshot(TEXT("TimberPeople.png"),true,false);CheckStage++;
+  }else if(CheckStage==2 && Game.Time>6){
+   Yaw=35;Pitch=-12;CheckStage++;
+  }else if(CheckStage==3 && Game.Time>7){
+   FScreenshotRequest::RequestScreenshot(TEXT("TimberGrip.png"),true,false);CheckStage++;
+  }else if(CheckStage==4 && Game.Time>8){
+   Game.Fire();Game.StartReload();CheckStage++;
+  }else if(CheckStage==5 && Game.Time>8.6){
+   FScreenshotRequest::RequestScreenshot(TEXT("TimberLoading.png"),true,false);CheckStage++;
+  }else if(CheckStage==6 && Game.Time>11){
+   CheckUntil=Game.Time+2;CheckStage++;
+  }else if(CheckStage==7 && Game.Time>12){
+   FScreenshotRequest::RequestScreenshot(TEXT("TimberWatch.png"),true,false);CheckStage++;
+  }else if(Game.Time>13)CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));
+  return;
+ }
+ if(HudCheck && FParse::Param(FCommandLine::Get(),TEXT("M37Lots"))){
+  auto Key=[this](FKey Button,EInputEvent Event){
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),Button,Event,FPlatformTime::Cycles64()));
+  };
+  const int LotIndex=CheckStage/9;
+  static float LotDeadline=0;
+  if(LotIndex>=UE_ARRAY_COUNT(TimberLots::Centers)){
+   CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));return;
+  }
+  const auto& Lot=TimberLots::Centers[LotIndex];
+  const int Side=LotIndex%2?1:-1;
+  const FVector Pos=GetActorLocation();
+  const float Base=Terrain(Lot.X,Lot.Y);
+  switch(CheckStage%9){
+   case 0:{
+    const double X=Lot.X+Side*2170,Y=Lot.Y+990;
+    SetActorLocation({X,Y,Terrain(X,Y)});Travel=FVector::ZeroVector;
+    Yaw=Side>0?-155:-25;Pitch=5;
+    LotDeadline=Game.Time+(LotIndex==0?5.f:1.6f);CheckStage++;break;
+   }
+   case 1:
+    if(Game.Time>LotDeadline){
+     FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("TimberLot%d.png"),LotIndex),true,false);
+     CheckStage++;
+    }
+    break;
+   case 2:
+    SetActorLocation({Lot.X+Side*840,Lot.Y,Terrain(Lot.X+Side*840,Lot.Y)});
+    Yaw=Side>0?180:0;Pitch=0;Key(EKeys::E,IE_Pressed);CheckStage++;break;
+   case 3:
+    Key(EKeys::E,IE_Released);Key(EKeys::W,IE_Pressed);LotDeadline=Game.Time+2;CheckStage++;break;
+   case 4:
+    if(FMath::Abs(Pos.X-Lot.X)<420 || Game.Time>LotDeadline){
+     Key(EKeys::W,IE_Released);
+     UE_LOG(LogTemp,Display,TEXT("TimberLot %d inside=%d offset=%.1f"),LotIndex,Indoors(Pos),Pos.X-Lot.X);
+     UE_LOG(LogTemp,Display,TEXT("House %d sofa=%d fence=%d wall=%d"),LotIndex,
+      !Clear({Lot.X-340,Lot.Y-300,Base+70},{Lot.X-340,Lot.Y-610,Base+70},36),
+      !Clear({Lot.X-582,Lot.Y-900,Base+46},{Lot.X-582,Lot.Y-1130,Base+46},36),
+      !Clear({Lot.X+300,Lot.Y+570,Base+72},{Lot.X+300,Lot.Y+850,Base+72},36));
+     CheckStage+=TimberLots::Upstairs(LotIndex)?1:5;
+    }
+    break;
+   case 5:
+    SetActorLocation({Lot.X-495,Lot.Y+200,Base});Travel=FVector::ZeroVector;Yaw=0;Pitch=8;
+    Key(EKeys::W,IE_Pressed);LotDeadline=Game.Time+3;CheckStage++;break;
+   case 6:
+    if(Pos.X>Lot.X+422 || Game.Time>LotDeadline){
+     Key(EKeys::W,IE_Released);Yaw=-132;Pitch=-10;
+     UE_LOG(LogTemp,Display,TEXT("House %d upstairs %.1f"),LotIndex,Pos.Z-Base);
+     LotDeadline=Game.Time+.6f;CheckStage++;
+    }
+    break;
+   case 7:
+    if(Game.Time>LotDeadline){
+     FScreenshotRequest::RequestScreenshot(FString::Printf(TEXT("Loft%d.png"),LotIndex),true,false);
+     Yaw=180;Pitch=-12;Key(EKeys::W,IE_Pressed);LotDeadline=Game.Time+3;CheckStage++;
+    }
+    break;
+   case 8:
+    if(Pos.X<Lot.X-420 || Game.Time>LotDeadline){
+     Key(EKeys::W,IE_Released);Travel=FVector::ZeroVector;
+     UE_LOG(LogTemp,Display,TEXT("House %d return %.1f x=%.1f"),LotIndex,Pos.Z-Base,Pos.X-Lot.X);
+     CheckStage++;
+    }
+    break;
+  }
+  return;
+ }
+ if(HudCheck && FParse::Param(FCommandLine::Get(),TEXT("M37Hall"))){
+  auto Walk=[this](EInputEvent Event){
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::W,Event,FPlatformTime::Cycles64()));
+  };
+  const FVector Pos=GetActorLocation();
+  auto Interact=[this](EInputEvent Event){
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::E,Event,FPlatformTime::Cycles64()));
+  };
+  if((CheckStage==2||CheckStage==6) && MillGates.Num()==2){
+   auto& Gate=MillGates[CheckStage==2?1:0];
+   if(!Gate.Open && FMath::Abs(Pos.Y-Gate.Center.Y)<180){
+    UE_LOG(LogTemp,Display,TEXT("Mill gate closed collision=%d"),!Clear(Gate.Center-FVector(0,120,0),Gate.Center+FVector(0,120,0),36));
+    Interact(IE_Pressed);
+   }else if(Gate.Open && Gate.Slide<10)Interact(IE_Released);
+  }
+  if(CheckStage==0){
+   SetActorLocation({91000,-114300,0});Yaw=-90;Pitch=5;CheckStage++;
+  }else if(CheckStage==1 && Game.Time>6){
+   FScreenshotRequest::RequestScreenshot(TEXT("MillFront.png"),true,false);
+   Walk(IE_Pressed);CheckStage++;
+  }else if(CheckStage==2 && Pos.Y<-116600){
+   UE_LOG(LogTemp,Display,TEXT("Mill entry indoor=%d"),Indoors(Pos));
+   FScreenshotRequest::RequestScreenshot(TEXT("MillInside.png"),true,false);CheckStage++;
+  }else if(CheckStage==3 && Pos.Y<-119000){
+   Walk(IE_Released);Yaw=172;Pitch=2;CheckStage++;
+  }else if(CheckStage==4 && FMath::Abs(Travel.Y)<1){
+   FScreenshotRequest::RequestScreenshot(TEXT("MillAisle.png"),true,false);CheckStage++;
+  }else if(CheckStage==5){
+   Yaw=-90;Walk(IE_Pressed);CheckStage++;
+  }else if(CheckStage==6 && Pos.Y<-122600){
+   Walk(IE_Released);
+   UE_LOG(LogTemp,Display,TEXT("Mill exit outdoor=%d wall=%d column=%d aisle=%d"),
+    !Indoors(Pos),!Clear({92000,-115600,0},{92000,-116000,0},36),
+    !Clear({91300,-120400,0},{91700,-120400,0},36),
+    Clear({85200,-118400,0},{96800,-118400,0},36));
+   SetActorLocation({87400,-116550,0});Travel=FVector::ZeroVector;Yaw=0;Pitch=0;CheckStage++;
+  }else if(CheckStage==7){
+   Walk(IE_Pressed);CheckStage++;
+  }else if(CheckStage==8 && Pos.X>88700){
+   UE_LOG(LogTemp,Display,TEXT("Mill gallery height=%.1f"),Pos.Z);
+   Walk(IE_Released);Yaw=-42;Pitch=-14;CheckStage++;
+  }else if(CheckStage==9 && Travel.Size()<1){
+   FScreenshotRequest::RequestScreenshot(TEXT("MillGallery.png"),true,false);CheckStage++;
+  }else if(CheckStage==10){
+   Yaw=0;Walk(IE_Pressed);CheckStage++;
+  }else if(CheckStage==11 && Pos.X>94500){
+   Walk(IE_Released);
+   UE_LOG(LogTemp,Display,TEXT("Mill downstairs height=%.1f"),Pos.Z);
+   SetActorLocation({91400,-118990,0});Yaw=39;Pitch=-6;Travel=FVector::ZeroVector;CheckStage++;
+  }else if(CheckStage==12){
+   FScreenshotRequest::RequestScreenshot(TEXT("MillWorkshop.png"),true,false);CheckStage++;
+  }else if(CheckStage==13 && !FScreenshotRequest::IsScreenshotRequested()){
+   SetActorLocation({41600,3800,Terrain(41600,3800)});Yaw=81;Pitch=5;CheckStage++;
+  }else if(CheckStage>=14 && CheckStage<134){
+   CheckStage++;
+  }else if(CheckStage==134){
+   FScreenshotRequest::RequestScreenshot(TEXT("TimberHouses.png"),true,false);CheckStage++;
+  }else if(CheckStage==135 && !FScreenshotRequest::IsScreenshotRequested()){
+   CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));CheckStage++;
+  }
+  if(Game.Time>55){UE_LOG(LogTemp,Error,TEXT("Mill blocked %s"),*Pos.ToString());FPlatformMisc::RequestExit(false);}
+  return;
+ }
+ if(HudCheck && FParse::Param(FCommandLine::Get(),TEXT("M37Perf"))){
+  static double Start=0,Last=0;
+  static TArray<double> Frames;
+  const double Now=FPlatformTime::Seconds();
+  if(!Start){
+   if(CheckStage==0){SetActorLocation({0,-780,0});Yaw=90;Pitch=0;}
+   else if(CheckStage==1){SetActorLocation({-16500,0,5});Yaw=-90;Pitch=-6;}
+   else if(CheckStage==2){SetActorLocation({-43000,24500,9200});Yaw=182;Pitch=-7;}
+   else {FPlatformMisc::RequestExit(false);return;}
+   Start=Now;Frames.Reset();
+  }
+  if(Last>=Start+4)Frames.Add((Now-Last)*1000);
+  Last=Now;
+  if(Now>=Start+11 && Frames.Num()){
+   Frames.Sort();
+   double Sum=0;int Slow=0;
+   for(double Ms:Frames){Sum+=Ms;Slow+=Ms>1000./60;}
+   UE_LOG(LogTemp,Display,TEXT("M37 PERF scene=%d frames=%d fps=%.2f p99ms=%.2f slow=%d"),CheckStage,Frames.Num(),Frames.Num()*1000./Sum,Frames[(Frames.Num()-1)*99/100],Slow);
+   CheckStage++;Start=0;
+  }
+  return;
+ }
  if(HudCheck){
   auto Snap=[&](const TCHAR* Name){FScreenshotRequest::RequestScreenshot(Name,true,false);CheckStage++;};
   auto KeyT=[&](EInputEvent Event){
@@ -215,6 +458,39 @@ void AFrostPawn::VerifyWorld(){
    ensureAlways(UseFrostline);
    Snap(TEXT("FrostlineAlternate.png"));
   }else if(CheckStage==19&&Game.Time>14.7f){
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::SpaceBar,IE_Pressed,FPlatformTime::Cycles64()));
+   CheckStage++;
+  }else if(CheckStage==20&&Game.Time>15.04f){
+   UE_LOG(LogTemp,Display,TEXT("M37 jump Z=%.1f"),GetActorLocation().Z);
+   ensureAlways(GetActorLocation().Z>50);
+   Snap(TEXT("Jump.png"));
+  }else if(CheckStage==21&&Game.Time>15.65f){
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::SpaceBar,IE_Released,FPlatformTime::Cycles64()));
+   UE_LOG(LogTemp,Display,TEXT("M37 landed Z=%.1f"),GetActorLocation().Z);
+   ensureAlways(!JumpMotion.Airborne&&GetActorLocation().Z==0);
+   Game.Hp=100;Game.Virus=0;Game.Heat=99;
+   SetActorLocation({-10100,0,0});Yaw=180;Pitch=0;CheckStage++;
+  }else if(CheckStage==22&&Game.Time>20){
+   Snap(TEXT("Bridge.png"));
+  }else if(CheckStage==23&&Game.Time>21){
+   SetActorLocation({-16500,0,5});Yaw=-90;Pitch=-6;CheckStage++;
+  }else if(CheckStage==24&&Game.Time>24){
+   Snap(TEXT("River.png"));
+  }else if(CheckStage==25&&Game.Time>25){
+   SetActorLocation({-43000,24500,9200});Yaw=182;Pitch=-7;CheckStage++;
+  }else if(CheckStage==26&&Game.Time>31){
+   Snap(TEXT("TimberValley.png"));
+  }else if(CheckStage==27&&Game.Time>32){
+   for(int X:{-70000,-60000,-50000,-43000}){
+    FHitResult H;
+    if(GetWorld()->LineTraceSingleByChannel(H,FVector(X,24500,50000),FVector(X,24500,-3000),ECC_WorldStatic)){
+     UE_LOG(LogTemp,Display,TEXT("M37 probe X=%d height=%.1f expected=%.1f actor=%s"),X,H.Location.Z,Terrain(X,24500),*GetNameSafe(H.GetActor()));
+    }else UE_LOG(LogTemp,Warning,TEXT("M37 missing terrain X=%d"),X);
+   }
+   SetActorLocation({-60400,24500,Terrain(-60400,24500)+380.});Yaw=-34;Pitch=-6;CheckStage++;
+  }else if(CheckStage==28&&Game.Time>36){
+   Snap(TEXT("RidgeTrail.png"));
+  }else if(CheckStage==29&&Game.Time>37){
    CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));CheckStage++;
   }
   return;
@@ -266,7 +542,7 @@ void AFrostPawn::VerifyWorld(){
   }
   UE_LOG(LogTemp,Display,TEXT("M37 closed doors: %d/%d ruins=%d/%d"),Closed,Doors.Num(),Entered,Ruins.Num());
   ensureAlways(Closed==40&&Entered==8&&Passed==32);
-  ensureAlways(Clear({4900,0,0},{11950,0,0},36)&&!Clear({11950,0,0},{12001,0,0},36));
+  ensureAlways(Clear({4900,0,0},{11950,0,0},36)&&!Clear({199900,0,0},{200001,0,0},36));
   for(auto& Door:Doors)Door.Open=Door.Center.Y==1200&&Door.Center.X>0&&Door.Center.X<2000;
   DoorStep(1);
   CheckStage++;

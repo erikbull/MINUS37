@@ -4,6 +4,20 @@
 #include <cassert>
 #include <cstdio>
 int main(){
+ for(int Rate:{30,60,120}){
+  Winter::Jump J;
+  for(float Limit:{51.f,1000.f}){
+   assert(J.Launch());
+   float Z=0,Peak=0;
+   for(int I=0;I<Rate;I++){
+    if(J.Airborne)assert(!J.Launch());
+    Z=J.Step(Z,1.f/Rate,Limit);
+    Peak=std::max(Peak,Z);
+   }
+   assert(!J.Airborne&&Z==0&&Peak<=Limit&&Peak>=(Limit==51?51:58));
+  }
+ }
+ puts("PASS: jump, ceiling, no double jump and landing at 30/60/120 fps");
  FWinterRules hudGame;
  FFrostlineState ui;
  auto show=[&](float t,bool check=false,bool pin=true){

@@ -58,8 +58,7 @@ void AFrostHUD::Dial(AFrostPawn* P,float ScreenWidth){
  Digit(M/10,.36,-1.52,.73);Digit(M%10,1.32,-1.52,.73);
  for(double Y:{-1.11,-.48})Line(-.04,Y,.04,Y,3.8);
  Hue=FLinearColor(.51f,.77f,.94f,Alpha);
- // The city has a fixed ambient temperature, independent of body heat.
- constexpr int Celsius=-37;
+ const int Celsius=FMath::RoundToInt(P->OutdoorTemp);
  Line(-1.72,.97,-1.25,.97,2.2);
  Digit(-Celsius/10,-.99,.47,.51);Digit(-Celsius%10,-.23,.47,.51);
  Digit(0,.52,.45,.16);

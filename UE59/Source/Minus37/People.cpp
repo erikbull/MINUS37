@@ -13,22 +13,49 @@ struct FBody37 {
  TArray<FVector> P,N;
  TArray<FVector2D> UV;
  TArray<int32> T;
- bool Hero,Icy;
+ bool Hero,Icy,Detailed;
  double Phase;
- FBody37(bool Player,double Cycle,bool Frozen=false):Hero(Player),Icy(Frozen),Phase(Cycle){}
+ FBody37(bool Player,double Cycle,bool Frozen=false,bool Near=false)
+  :Hero(Player),Icy(Frozen),Detailed(Player||Near),Phase(Cycle){}
  void Skin(std::initializer_list<FBand37> Bands,int Side=0,int Limb=0,bool Face=false){
-  constexpr int Steps=24,Row=Steps+1;
+  const int Steps=Detailed?(Face?56:36):24,Row=Steps+1;
+  TArray<FBand37,TInlineAllocator<64>> Profile;
+  for(auto It=Bands.begin();It!=Bands.end();++It){
+   if(Detailed && It!=Bands.begin()){
+    const auto& A=It[-1];
+    const auto& B=*It;
+    const auto& Prev=It==Bands.begin()+1?A:It[-2];
+    const auto& Next=It+1==Bands.end()?B:It[1];
+    // Keep the artist's silhouette extrema at cuffs, jaw and joints.
+    auto Smooth=[&](double FBand37::* Field){
+     const double Middle=(A.*Field+B.*Field)*.5;
+     return FMath::Clamp(Middle+(A.*Field+B.*Field-Prev.*Field-Next.*Field)/16.,
+      FMath::Min(A.*Field,B.*Field),FMath::Max(A.*Field,B.*Field));
+    };
+    Profile.Add({(A.Z+B.Z)*.5,Smooth(&FBand37::X),Smooth(&FBand37::Y),
+     Smooth(&FBand37::Depth),Smooth(&FBand37::Width),(A.V+B.V)*.5,(A.U+B.U)*.5,(A.Span+B.Span)*.5});
+   }
+   Profile.Add(*It);
+  }
   double Front=Hero?162:Face?120:170,Back=Hero?901:Face?543:889;
   if(Icy){Front=Face?124:139;Back=Face?862:897;}
   int Base=P.Num();
   for(int Half=0;Half<2;Half++){
    int R=0;
-   for(auto B:Bands){
+   for(auto B:Profile){
     for(int I=0;I<Row;I++){
      double A=UE_DOUBLE_PI*(double(I)/Steps-.5+Half);
      double C=FMath::Cos(A),S=FMath::Sin(A);
      double X=B.X+B.Depth*C,Y=B.Y*Side+B.Width*S;
      double Z=B.Z;
+     if(Detailed && !Icy && !Face && Z>23 && Z<154 && B.Width>4){
+      const double Crease=.32*FMath::Sin(Z*.89+S*2.7+C)*FMath::Sin(Z*.28+C*2.);
+      X+=Crease*C;
+      Y+=Crease*S;
+     }
+     if(Detailed && Icy && !Limb && !Face && B.Width>8){
+      X+=.62*C*FMath::Cos(Z*.86+S*S*3);
+     }
      if(Icy&&Face&&C>0){
       X-=1.4*FMath::Exp(-FMath::Square(FMath::Abs(Y)-4.)*.52-FMath::Square(Z-170)*.65);
      }else if(Face&&C>0){
@@ -52,7 +79,7 @@ struct FBody37 {
     R++;
    }
   }
-  int Rows=int(Bands.size());
+  const int Rows=Profile.Num();
   for(int H=0;H<2;H++){
    int Start=Base+H*Rows*Row;
    for(int R=0;R<Rows;R++)for(int I=0;I<Row;I++){
@@ -167,22 +194,30 @@ struct FBody37 {
 }
 
 void AFrostPawn::PoseEnemy(FFrostEnemy& E,int Index){
- if(E.Frame==Index)return;
+ const bool Near=FVector::DistSquared(E.Root->GetComponentLocation(),GetActorLocation())<
+  FMath::Square(E.Frame>=16?1650.:1400.);
+ const int FrameKey=Index+(Near?16:0);
+ if(E.Frame==FrameKey)return;
  // All walkers share the same 16 immutable poses, built lazily on the game thread.
- static TArray<FBody37> Cache[2];
- auto& Poses=Cache[E.Icy?1:0];
+ static TArray<FBody37> Cache[4];
+ auto& Poses=Cache[(E.Icy?1:0)+(Near?2:0)];
  if(Poses.IsEmpty()){
-  for(int I=0;I<16;I++)Poses.Emplace(false,FMath::Sin(I*UE_DOUBLE_PI/16),E.Icy);
+  for(int I=0;I<16;I++)Poses.Emplace(false,FMath::Sin(I*UE_DOUBLE_PI/16),E.Icy,Near);
  }
  auto& Body=Poses[Index];
- if(Body.P.IsEmpty())Body.Build();
- if(E.Frame<0){
+ if(Body.P.IsEmpty()){
+  Body.Build();
+  UE_LOG(LogTemp,Display,TEXT("M37 character icy=%d near=%d triangles=%d"),E.Icy,Near,Body.T.Num()/3);
+ }
+ if(E.Frame<0 || (E.Frame>=16)!=Near){
   E.Model->CreateMeshSection(0,Body.P,Body.T,Body.N,Body.UV,{}, {},false);
+ }else E.Model->UpdateMeshSection(0,Body.P,Body.N,Body.UV,{}, {});
+ if(E.Frame<0){
   auto* Skin=Finish(E.Model,0xffffff,E.Icy?TEXT("Rimewalker"):TEXT("Infected"),E.Icy?.51f:.77f);
   Skin->SetVectorParameterValue(TEXT("Color"),E.Icy?FLinearColor(1.63f,1.9f,2.15f):FLinearColor(3.45f,3.35f,3.2f));
   E.Model->SetMaterial(0,Skin);
- }else E.Model->UpdateMeshSection(0,Body.P,Body.N,Body.UV,{}, {});
- E.Frame=Index;
+ }
+ E.Frame=FrameKey;
 }
 
 void AFrostPawn::Outfit(){

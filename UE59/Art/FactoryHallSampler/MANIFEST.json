@@ -1,0 +1,227 @@
+{
+  "product": "SKC Shop Free Factory Hall Sampler (MILL FLOOR)",
+  "id": "B07-SAMPLER",
+  "version": "v1",
+  "package": "glb",
+  "algorithm": "sha256",
+  "files": [
+    {
+      "path": "GLB/SKC-Shop_B07-SAMPLER_Clean.glb",
+      "bytes": 16959012,
+      "sha256": "04c6cb1af21acf3929698650a4b8917c29741fa49953109e80f9603abd1479b7"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_001_basecolor_1K.png",
+      "bytes": 361139,
+      "sha256": "6f5da819f372679be587338e48f81ee8e2eed9c7c7124201b492b84fc70dac47"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_001_metallic_1K.png",
+      "bytes": 1097,
+      "sha256": "1eb50a3ee3fcac0adc60c0e90baa6d051c642f3a930330ac9aec9dd92996f3f7"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_001_normal_1K.png",
+      "bytes": 609545,
+      "sha256": "ba7ed009c13115007944ff02c4b6706a46bdc138e0fd4e75735fca1376698ab2"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_001_roughness_1K.png",
+      "bytes": 167449,
+      "sha256": "479616b55509b69b8a0bbc73701682c673789a431afd3cb956b739fe8da4d010"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_005_basecolor_1K.png",
+      "bytes": 550709,
+      "sha256": "66cd54b23b29297e02e47ec77912e8ca7255248d6fcc809d4dac477f5f5b79cc"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_005_metallic_1K.png",
+      "bytes": 1097,
+      "sha256": "1eb50a3ee3fcac0adc60c0e90baa6d051c642f3a930330ac9aec9dd92996f3f7"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_005_normal_1K.png",
+      "bytes": 973523,
+      "sha256": "22f564fee91dc12089f979bbd66514c163bb4d474137436e5db7f4bcc9885844"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_005_roughness_1K.png",
+      "bytes": 260513,
+      "sha256": "9bdbdd0675ff0ee8b46da133d159c423e46ac006e8d3771c72b1b5d0ac580f2b"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_008_Plain_basecolor_1K.png",
+      "bytes": 185516,
+      "sha256": "cbfd5ceb18a2e1bebdda056da46970f723f1e7c767b0e404d7be02b626e3fcef"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_008_Plain_metallic_1K.png",
+      "bytes": 1097,
+      "sha256": "1eb50a3ee3fcac0adc60c0e90baa6d051c642f3a930330ac9aec9dd92996f3f7"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_008_Plain_normal_1K.png",
+      "bytes": 181391,
+      "sha256": "818716e40b644de6faeee2a4c395f80d4e525a7d4202b283fa3ceb9f33f8c1ed"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_008_Plain_roughness_1K.png",
+      "bytes": 79622,
+      "sha256": "6244acb3ff83eea402e37eb3753db918ec17e27bc823fead4d5c615527dc22f5"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_010_basecolor_1K.png",
+      "bytes": 295328,
+      "sha256": "35207ddce128f822afecf14cd8ec049d294c10c0a63cb9a5233715147a836694"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_010_metallic_1K.png",
+      "bytes": 1529,
+      "sha256": "5295eec88287b2ff861d4069308aee23c1e5a4aac5a88461874f9621f30eba66"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_010_normal_1K.png",
+      "bytes": 374009,
+      "sha256": "320221f363e5dcb8a7c52bb6c636033573fb998d78e29f87f83280d027110a8b"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_010_roughness_1K.png",
+      "bytes": 176139,
+      "sha256": "95ab6b97e7690a17533d81e3e01f412c066dc36da6c87258bdc6f2314e368a69"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_016_basecolor_1K.png",
+      "bytes": 224730,
+      "sha256": "f26eb17a98eb6be1355b1aef11b54baaebe8823761c014d0e04e335cbb43d0e8"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_016_metallic_1K.png",
+      "bytes": 2020,
+      "sha256": "ce720d7cd6f3f54304fadf13f053700ca86c03630cd8dd417c6b1138e43b4f96"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_016_normal_1K.png",
+      "bytes": 273824,
+      "sha256": "1526a1713903d9a5289f6d0de5a9fe2fb56fd2bf4ad3054220c62d6466b54121"
+    },
+    {
+      "path": "Textures_1K/Clean/B07-Clean_016_roughness_1K.png",
+      "bytes": 125954,
+      "sha256": "25ba0db3f81bdd4bb6a052c32b149ffc39d8085d1d30444f240e8f8409847ed3"
+    },
+    {
+      "path": "GLB/SKC-Shop_B07-SAMPLER_Derelict.glb",
+      "bytes": 24507108,
+      "sha256": "74f5ed85ac12982787dff713aff21a0d1b22e4ca1da0986d5849019f5e3f5e2f"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_001_basecolor_1K.png",
+      "bytes": 447610,
+      "sha256": "d8ccd79414fbd2696afef72386b23da17f42acc3b70a3baaca3879e40072d15e"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_001_metallic_1K.png",
+      "bytes": 1097,
+      "sha256": "1eb50a3ee3fcac0adc60c0e90baa6d051c642f3a930330ac9aec9dd92996f3f7"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_001_normal_1K.png",
+      "bytes": 900563,
+      "sha256": "6e9dbbebd60496d7cf2cc3729a26afe37c99f84ea763da0c7f98e5d55811764f"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_001_roughness_1K.png",
+      "bytes": 190734,
+      "sha256": "ded7845c461e0f9d228d33bd5421e46ba37969fcbdee7df923325dab5f274721"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_005_basecolor_1K.png",
+      "bytes": 708675,
+      "sha256": "acab53405c1127d2d2a251376ffde04d66361e5124ed23839e1f967f508a1d28"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_005_metallic_1K.png",
+      "bytes": 1097,
+      "sha256": "1eb50a3ee3fcac0adc60c0e90baa6d051c642f3a930330ac9aec9dd92996f3f7"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_005_normal_1K.png",
+      "bytes": 1443063,
+      "sha256": "a73ab29cea424a24e0c600762b8a560caa71bcd8df11bf9eee49713f42928f3f"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_005_roughness_1K.png",
+      "bytes": 296660,
+      "sha256": "771addc5d168bb3cfe3bb3f07eaeddedc250bd893cbba840a564d5c4f52eb57f"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_008_Plain_basecolor_1K.png",
+      "bytes": 177368,
+      "sha256": "4a75fe4673231683f691b1fc4bfc08263cdaefd1b14c7d91be6556eb117435c2"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_008_Plain_metallic_1K.png",
+      "bytes": 1097,
+      "sha256": "1eb50a3ee3fcac0adc60c0e90baa6d051c642f3a930330ac9aec9dd92996f3f7"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_008_Plain_normal_1K.png",
+      "bytes": 359711,
+      "sha256": "22d7b3acabacb6e680d27592fe1c88022805860e399eda087819276a758b1825"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_008_Plain_roughness_1K.png",
+      "bytes": 85895,
+      "sha256": "411b57b357069cd310b794f6517d1e8100290a3a0bce122ec047c60f1acb133c"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_010_basecolor_1K.png",
+      "bytes": 556492,
+      "sha256": "edcae055765ac0506b9e95bb983490e7e6ddec0960abc2b2ddc8c419fd1d778e"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_010_metallic_1K.png",
+      "bytes": 9995,
+      "sha256": "a0917b9ae987c737a8afb9870732d5d0cf3bfc06dea8b35508c2efad1a14386c"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_010_normal_1K.png",
+      "bytes": 560346,
+      "sha256": "7c24139d4b809fe9af3ef2df2d7fad3197965e59f2df82f9e86b6968afcba8b6"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_010_roughness_1K.png",
+      "bytes": 257398,
+      "sha256": "1edf66fdbd9247eab0f5eb4b6b6434085d36bb6d341c6c8ba48d8dea911ed1d2"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_016_basecolor_1K.png",
+      "bytes": 465466,
+      "sha256": "f2f87365d93d64069c82ef770432944eaba0d731c2be782c84dab15181712a22"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_016_metallic_1K.png",
+      "bytes": 7163,
+      "sha256": "62de30a06c4c505207a2bf1eda438e011cfabbfe7f5f8ec284146104412c9615"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_016_normal_1K.png",
+      "bytes": 402206,
+      "sha256": "2b048b84568b3aea827878b53a259e3853ca031257687c37d4b486e330f51007"
+    },
+    {
+      "path": "Textures_1K/Derelict/B07-Derelict_016_roughness_1K.png",
+      "bytes": 179682,
+      "sha256": "9f8a0a90f8698fbadfe46aa533d052eb48b1162891e802cc4957c08a54ea6228"
+    },
+    {
+      "path": "README.txt",
+      "bytes": 3273,
+      "sha256": "458882aaf1e20ddc9e62d2652e3dfa5b9cd9f5aaf8c416c817f77228435912a5"
+    }
+  ],
+  "file_count": 43,
+  "total_bytes": 53367942,
+  "note": "Every other file in this download; MANIFEST.json itself is not listed."
+}

@@ -6,6 +6,17 @@
 
 bool AFrostPawn::UseDoor(bool Tap){
  FVector P=GetActorLocation();
+ for(auto& Gate:MillGates){
+  const FVector Offset=Gate.Center-P;
+  if(FMath::Abs(Offset.X)>180 || FMath::Abs(Offset.Y)>220)continue;
+  Hint=Gate.Open?TEXT("E   Закрыть ворота"):TEXT("E   Открыть ворота");
+  if(Tap){
+   Gate.Open=!Gate.Open;
+   Sound(95,.65f);
+   Noise(1800);
+  }
+  return true;
+ }
  for(auto& Door:Doors){
   FVector Offset=Door.Center-P;
   if(Offset.Size2D()>210||FMath::Abs(Offset.Y)>118)continue;
@@ -20,6 +31,19 @@ bool AFrostPawn::UseDoor(bool Tap){
  return false;
 }
 void AFrostPawn::DoorStep(float D){
+ for(auto& Gate:MillGates){
+  const float Next=FMath::FInterpConstantTo(Gate.Slide,Gate.Open?380.f:0.f,D,215.f);
+  if(Next==Gate.Slide)continue;
+  auto Occupied=[&](FVector P){
+   FVector Offset=P-Gate.Center;
+   return FMath::Abs(Offset.Y)<48 && FMath::Abs(Offset.X-Next)<218;
+  };
+  if(Occupied(GetActorLocation()) || Enemies.ContainsByPredicate([&](const auto& Mob){
+   return Mob.Health>0 && Occupied(Mob.Root->GetComponentLocation());
+  }))continue;
+  Gate.Slide=Next;
+  Gate.Panel->SetWorldLocation(Gate.Center+FVector(Next,0,0));
+ }
  for(auto& Door:Doors){
   float Next=FMath::FInterpConstantTo(Door.Fraction,Door.Open?1.f:0.f,D,1.9f);
   if(Next==Door.Fraction)continue;
@@ -131,7 +155,7 @@ void AFrostPawn::Animate(float D,bool Aim,float Kick){
  Glove->SetRelativeLocation(FMath::VInterpTo(Glove->GetRelativeLocation(),Hand,D,20));
  double Hold=Game.Open||MovingItem||Smoking>0||!Game.Shotgun()?0.:1.;
  double Support=Game.Pistol&&!MovingItem&&Smoking<=0?1.-Swap:0.;
- const FRotator GripPose(Lift*4+Reach*18+Hold*7,(Game.Open?24.:0.)+Lift*12+Swap*15+Hold*12+Support*61,Reach*36-Lift*4-Hold*32-Support*24);
+ const FRotator GripPose(Lift*4+Reach*18+Hold*13,(Game.Open?24.:0.)+Lift*12+Swap*15+Hold*23+Support*53,Reach*36-Lift*4-Hold*25-Support*24);
  Glove->SetRelativeRotation(FMath::RInterpTo(Glove->GetRelativeRotation(),FMath::Lerp(GripPose,FRotator(-3,87,72),Read),D,20));
  Grip(D,Reach,Lift);
  Shell->SetRelativeLocation({8,0,4});Shell->SetRelativeRotation({90,0,0});

@@ -1,0 +1,721 @@
+﻿Path,Type,Bounds cm,Pivot offset cm,Material slots,LOD,Simple collision,Nanite,Validation
+/Game/Minus37/UI/Frostline/Textures/bleeding,Texture2D
+/Game/Minus37/UI/Frostline/Textures/chamber,Texture2D
+/Game/Minus37/UI/Frostline/Textures/chamber_empty,Texture2D
+/Game/Minus37/UI/Frostline/Textures/cold,Texture2D
+/Game/Minus37/UI/Frostline/Textures/fatigue,Texture2D
+/Game/Minus37/UI/Frostline/Textures/health,Texture2D
+/Game/Minus37/UI/Frostline/Textures/hunger,Texture2D
+/Game/Minus37/UI/Frostline/Textures/infection,Texture2D
+/Game/Minus37/UI/Frostline/Textures/line,Texture2D
+/Game/Minus37/UI/Frostline/Textures/temperature,Texture2D
+/Game/Minus37/UI/Frostline/Textures/thirst,Texture2D
+/Game/Modular_Rural_Cabin/Maps/Foliage_Showcase,World
+/Game/Modular_Rural_Cabin/Maps/Modular_Cabins_Showcase,World
+/Game/Modular_Rural_Cabin/Maps/Modular_Showcase,World
+/Game/Modular_Rural_Cabin/Maps/Props_Showcase,World
+/Game/Modular_Rural_Cabin/Maps/Rural_Cabins,World
+/Game/Modular_Rural_Cabin/Materials/Decals/Dirt_Track_1,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Decals/Dirt_Track_2,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Decals/Dirt_Track_Gradient,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Decals/Forest_Ground,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Decals/Leaking_1,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Decals/Leaking_2,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Decals/Scattered_Leaves,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Air_Conditioning_Unit,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Axes,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Barbecue,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Bark_Pine,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Birch_Bark,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Birch_Branches,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Bush_1,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Caravan,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Caravan_2,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Caravan_Addons,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Caravan_Windows,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Cardboard_Boxes,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Cardboard_Boxes_Open,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Cat_Tail,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Diorama_Ground,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Door_01,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Fence_Old,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Flag,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Glass_Window,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Grass_Patch_1,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Grass_Patch_2,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Ivy,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Mailbox,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Metal_Barrel_1,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Metal_Barrel_2,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Metal_Barrel_3,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Metal_Bucket,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Metal_Chimney,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Metal_Generic,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Metal_Overhang,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Metal_Roof,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Metal_Roof_blend,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/MI_Pine_Tree_Bark,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/MI_Pine_Tree_Branches,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Office_Chair,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Old_Planks,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Old_Sofa,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Outhouse,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Outhouse_Wood,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Pallet,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Picnic_Table,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Pier,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Pine_Branches,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Plastic_Chair,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Plastic_Trash_Bin,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Plastic_Trash_Bin_2,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Power_Pole,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Power_Pole_Addons,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Power_Pole_Light,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Pumpkins,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Pumpkin_Sign,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Refrigerator_Old,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/River_Stones,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Road_Sign,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Rocking_Chair,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Rock_1,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Rust_Generic,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Rust_Roof,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Sand,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Satellite_Dish,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Shopping_Cart,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Showcase_Floor,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Shrubs,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Side_Shed_Wood,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Stone_Chimney,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Table_Props,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Tire,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Tree_Stump,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Utility_Boxes_1,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Utility_Boxes_2,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Water_Lake,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wheel_Barrow,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Window_Frame,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wooden_Boat,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wooden_Crate,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wooden_Crates,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wooden_Logs,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wooden_Planks,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wooden_Stairs,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wooden_Table_Small,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Floor_01,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Generic,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Generic_Painted,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Old,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Planks_01,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Planks_Floor,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Planks_Painted,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Planks_Painted_2,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Planks_Painted_Blue,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Planks_Painted_Green,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Planks_Painted_Red,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Instances/Wood_Planks_Painted_Yellow,MaterialInstanceConstant
+/Game/Modular_Rural_Cabin/Materials/Masters/MM_Basic,Material
+/Game/Modular_Rural_Cabin/Materials/Masters/MM_Basic_Overlay,Material
+/Game/Modular_Rural_Cabin/Materials/Masters/MM_Decal,Material
+/Game/Modular_Rural_Cabin/Materials/Masters/MM_DMAR_Overlay,Material
+/Game/Modular_Rural_Cabin/Materials/Masters/MM_Foliage,Material
+/Game/Modular_Rural_Cabin/Materials/Masters/MM_Glass,Material
+/Game/Modular_Rural_Cabin/Materials/Masters/MM_Tree_Branches,Material
+/Game/Modular_Rural_Cabin/Materials/Masters/MM_Tree_Trunk,Material
+/Game/Modular_Rural_Cabin/Materials/Masters/MM_Vertex_Color_Blend,Material
+/Game/Modular_Rural_Cabin/Materials/Masters/MM_Water,Material
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Bush_1,StaticMesh,180.2 172.9 130.5,6.9 -13.2 50.2,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Bush_Tree,StaticMesh,158.5 153.6 199.2,-1.9 -5.7 94.6,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Cat_Tail,StaticMesh,119.0 103.3 174.9,-2.4 -0.5 71.9,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Cat_Tail_2,StaticMesh,99.0 78.0 122.9,-2.9 -0.0 48.8,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Flower_Patch_1,StaticMesh,86.6 85.2 18.7,0.8 0.1 8.2,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Grass_Patch_1,StaticMesh,116.0 117.0 33.4,0.3 -1.9 10.6,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Grass_Patch_2,StaticMesh,85.0 96.9 88.3,3.9 10.5 33.7,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Grass_Patch_Long,StaticMesh,198.6 46.8 33.4,-1.7 -2.8 12.5,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Ivy_1,StaticMesh,68.9 20.9 286.4,9.8 4.1 128.7,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Ivy_2,StaticMesh,150.6 23.4 291.4,14.7 6.1 126.2,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Ivy_3,StaticMesh,150.6 23.4 200.8,9.9 6.1 80.8,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Ivy_4,StaticMesh,68.8 122.3 183.8,-2.6 -43.1 -80.2,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Ivy_5,StaticMesh,48.7 50.5 241.2,-1.1 0.5 108.3,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Ivy_6,StaticMesh,150.3 20.1 137.2,-0.9 7.8 60.5,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Ivy_Roots_1,StaticMesh,100.9 11.2 181.2,-4.5 4.2 73.1,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Pine_Tree,StaticMesh,624.1 666.8 1229.4,-5.2 5.2 614.5,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Shrubs_1,StaticMesh,127.7 139.4 109.9,7.3 2.2 48.7,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/Shrubs_1_Single,StaticMesh,41.3 43.2 73.0,0.8 0.7 32.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/SM_Pine_Tree_01,StaticMesh,587.8 568.7 1302.9,-5.8 -8.6 603.1,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/SM_Pine_Tree_02,StaticMesh,398.7 444.5 1403.3,-18.5 -9.9 653.0,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/SM_Pine_Tree_03,StaticMesh,405.4 429.2 830.1,-15.1 -4.7 366.7,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/SM_Pine_Tree_04,StaticMesh,318.0 331.8 1683.6,3.0 5.0 793.8,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Foliage/SM_Pine_Tree_05,StaticMesh,257.2 290.5 585.3,-1.5 -15.5 257.5,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Bottom_Extender_4m,StaticMesh,27.6 405.2 199.8,-8.7 -2.6 -100.1,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Door_01,StaticMesh,18.5 97.9 224.4,-4.1 -47.8 9.0,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Porch_4x4m,StaticMesh,399.0 402.5 12.8,0.1 -1.2 0.7,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Porch_Roof_4x4m,StaticMesh,437.5 413.6 356.2,6.5 -208.0 -161.1,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Porch_Roof_8x4m,StaticMesh,845.4 413.7 356.2,1.2 -208.1 -161.1,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Roof_4m,StaticMesh,404.7 490.6 222.0,-2.2 -0.4 67.5,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Roof_Both_Ends_4m,StaticMesh,543.7 493.5 227.1,-1.2 1.3 64.9,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Roof_End_2_Gap_Right_4m,StaticMesh,488.9 486.6 204.3,29.0 -0.1 75.7,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Roof_End_Gap_Left_4m,StaticMesh,488.1 488.7 220.8,-28.6 2.0 67.9,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Roof_End_Gap_Right_4m,StaticMesh,488.2 488.3 220.3,28.6 0.6 67.7,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Roof_End_Left_4m,StaticMesh,475.1 490.2 227.5,-36.0 -0.3 65.1,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Roof_End_Right_4m,StaticMesh,477.8 494.4 225.3,34.4 0.3 65.2,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Roof_Gap_4m,StaticMesh,431.0 458.9 220.9,0.0 16.2 67.4,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Roof_Gap_Filler_4m,StaticMesh,202.4 402.9 168.7,-101.0 0.0 93.5,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_4m,StaticMesh,16.0 400.4 302.3,3.5 -0.0 148.4,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_8m,StaticMesh,16.7 800.4 302.8,3.1 -0.1 148.6,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Door_4m,StaticMesh,18.1 400.4 302.3,4.0 -0.0 148.4,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Door_Windows_8m,StaticMesh,24.5 800.4 302.7,5.3 -0.0 148.6,5,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Door_Window_A_4m,StaticMesh,24.5 400.4 302.3,5.3 -0.0 148.4,5,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Door_Window_B_4m,StaticMesh,24.5 400.4 302.3,5.3 0.0 148.4,5,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Pillar,StaticMesh,13.7 13.8 306.3,6.9 6.9 141.3,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Top_4m,StaticMesh,17.4 406.4 469.6,3.7 -0.2 232.0,2,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Top_Door_4m,StaticMesh,18.1 406.3 469.7,4.0 -0.2 232.0,3,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Top_Door_Window_A_4m,StaticMesh,24.5 400.4 469.6,5.3 -0.0 232.0,5,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Top_Door_Window_B_4m,StaticMesh,24.5 400.4 469.6,5.3 0.0 232.0,5,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Top_Window_2_4m,StaticMesh,24.5 400.4 469.6,5.3 -0.0 232.0,4,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Top_Window_4m,StaticMesh,24.5 400.4 469.6,5.3 -0.0 232.0,4,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Window_2_4m,StaticMesh,24.5 400.4 302.3,5.3 -0.0 148.4,4,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Wall_Window_4m,StaticMesh,24.5 400.0 302.3,5.3 0.0 148.4,4,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Window_Frame_Blinder_Left,StaticMesh,5.2 44.1 137.9,-1.6 -21.2 0.0,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Window_Frame_Blinder_Right,StaticMesh,5.2 44.2 137.9,-1.6 21.1 0.0,1,1,0,True,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Window_Frame_Part,StaticMesh,4.3 89.0 71.2,1.0 0.0 0.9,2,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Bottom_Extender_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Porch_4x4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Porch_Roof_4x4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Porch_Roof_8x4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Roof_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Roof_Both_Ends_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Roof_End_2_Gap_Right_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Roof_End_Gap_Left_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Roof_End_Gap_Right_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Roof_End_Left_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Roof_End_Right_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Roof_Gap_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Roof_Gap_Filler_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_8m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Door_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Door_Windows_8m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Door_Window_A_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Door_Window_B_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Pillar,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Top_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Top_Door_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Top_Door_Window_A_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Top_Door_Window_B_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Top_Window_2_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Top_Window_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Window_2_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Modular/Blueprints/Wall_Window_4m,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Props/Air_Conditioning_Unit,StaticMesh,128.7 64.5 82.4,0.0 29.2 37.9,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Antenna,StaticMesh,144.6 157.8 185.6,10.8 14.9 92.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Axe_1,StaticMesh,98.0 6.7 25.4,20.1 0.0 -2.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Axe_2,StaticMesh,58.4 5.4 20.5,10.6 -0.0 -2.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Barbecue,StaticMesh,58.6 65.6 93.3,0.0 -0.0 46.6,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Bowl,StaticMesh,14.1 14.1 5.0,0.0 -0.0 2.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Caravan,StaticMesh,259.5 674.8 291.9,0.0 -74.7 147.2,4,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Cardboard_Box_1,StaticMesh,54.6 75.0 46.0,-0.7 0.5 23.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Cardboard_Box_2,StaticMesh,54.7 75.0 45.5,-1.1 0.6 22.7,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Cardboard_Box_3,StaticMesh,55.3 73.8 44.3,-1.4 0.1 22.1,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Cardboard_Box_4,StaticMesh,59.7 111.0 46.1,-3.7 2.1 23.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Cardboard_Box_5,StaticMesh,47.9 111.6 73.2,-0.0 0.1 36.6,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Cardboard_Box_Open_1,StaticMesh,60.2 90.1 42.5,-0.4 -1.2 20.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Cardboard_Box_Open_2,StaticMesh,71.6 112.5 44.3,1.2 -1.4 22.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Cardboard_Box_Open_3,StaticMesh,68.3 85.7 44.4,-0.1 2.0 22.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Cutting_Board,StaticMesh,31.6 24.6 1.7,0.0 -0.0 0.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Fence_Old_1_2m,StaticMesh,204.6 10.0 108.4,-97.7 -0.4 45.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Fence_Old_2_2m,StaticMesh,205.0 12.3 109.8,-97.5 -1.9 45.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Fence_Old_3_2m,StaticMesh,204.6 10.0 108.4,-97.7 -0.4 45.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Fence_Old_Pole,StaticMesh,9.2 10.0 98.3,0.0 -0.4 40.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Flag,StaticMesh,76.1 21.7 133.5,0.0 2.5 -64.1,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Fork,StaticMesh,16.5 2.2 0.7,3.2 -0.0 0.3,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Knive,StaticMesh,19.2 1.7 1.1,-0.2 0.2 0.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Log_1,StaticMesh,65.3 32.1 30.4,1.9 -2.8 0.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Log_2,StaticMesh,60.7 23.0 19.7,-1.2 -0.4 0.6,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Log_3,StaticMesh,53.4 29.5 31.3,2.1 -0.1 0.9,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Log_4,StaticMesh,66.2 19.9 15.9,-1.2 -0.4 1.1,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Log_5,StaticMesh,58.2 14.0 13.5,-0.6 0.4 0.6,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Log_6,StaticMesh,49.7 20.7 14.7,2.1 -0.0 3.1,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Log_Pile_1,StaticMesh,75.3 257.7 103.5,2.7 -4.1 47.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Log_Pile_2,StaticMesh,72.1 222.8 81.6,1.1 2.1 36.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Log_Pile_3,StaticMesh,72.1 120.6 81.6,1.1 1.9 36.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Mailbox_Lid,StaticMesh,12.2 3.2 15.0,0.0 1.0 6.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Mailbox_Pole,StaticMesh,12.4 34.6 148.9,0.2 14.6 47.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Metal_Barrel,StaticMesh,60.3 60.3 91.4,-0.6 -0.3 45.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Metal_Bucket,StaticMesh,32.6 35.4 32.7,0.1 0.0 16.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Metal_Chimney_1,StaticMesh,32.8 36.2 148.5,0.0 -1.3 57.1,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Metal_Chimney_2,StaticMesh,85.1 27.4 141.3,39.7 0.0 57.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Metal_Overhang,StaticMesh,398.9 92.2 52.0,-0.0 46.1 3.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Metal_Sheet_1,StaticMesh,101.4 143.9 9.2,0.1 0.3 0.3,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Metal_Sheet_2,StaticMesh,100.7 135.3 8.4,-0.0 2.5 0.9,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Mug,StaticMesh,6.5 6.5 6.5,-0.0 -0.0 3.3,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Office_Chair,StaticMesh,74.3 71.1 133.6,-0.8 4.1 66.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Old_Planks_Plank_1,StaticMesh,151.9 7.7 3.0,-0.2 -0.3 0.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Old_Planks_Plank_2,StaticMesh,116.4 21.9 3.0,-2.7 -0.8 0.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Old_Planks_Plank_3,StaticMesh,116.0 21.9 3.0,0.8 0.1 0.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Old_Planks_Plank_4,StaticMesh,117.4 22.4 2.3,-1.0 -0.4 0.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Old_Planks_Plank_5,StaticMesh,85.0 22.8 3.0,-0.2 -1.1 0.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Old_Planks_Plywood_1,StaticMesh,130.0 115.1 2.0,-3.1 -4.4 -0.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Old_Planks_Plywood_2,StaticMesh,134.2 56.4 1.4,-3.0 -2.3 -0.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Old_Sofa,StaticMesh,273.1 111.7 111.9,-0.4 2.2 56.1,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Outhouse_Door,StaticMesh,70.6 9.0 208.7,34.3 -0.7 3.8,2,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Outhouse_House,StaticMesh,137.0 158.0 267.2,-0.3 1.5 133.6,3,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Outhouse_Lid,StaticMesh,33.5 38.7 3.6,-0.0 18.5 1.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Pallet,StaticMesh,86.3 129.4 15.6,0.3 0.0 7.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Pallet_Broken,StaticMesh,87.8 129.5 18.0,1.0 0.0 9.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Picnic_Table,StaticMesh,154.9 162.8 79.9,0.3 1.1 40.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Pier,StaticMesh,238.6 613.9 307.6,-0.2 -288.7 -80.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Plastic_Chair,StaticMesh,75.3 78.9 104.7,0.0 -11.1 52.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Plastic_Trash_Bin_Bin,StaticMesh,81.3 68.9 118.3,1.9 -0.0 58.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Plastic_Trash_Bin_Lid,StaticMesh,77.8 65.8 11.9,-38.1 0.0 4.9,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Plate_1,StaticMesh,30.2 30.2 1.5,-0.0 -0.0 0.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Plate_2,StaticMesh,30.2 30.2 1.5,-0.0 0.0 0.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Porch_Planks_1,StaticMesh,6.9 197.7 91.9,-0.9 0.2 33.9,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Porch_Planks_2,StaticMesh,8.1 198.0 92.9,-0.3 0.3 33.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Porch_Planks_3,StaticMesh,6.8 197.8 92.0,-1.0 0.2 33.7,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Power_Pole_1,StaticMesh,316.5 38.0 1037.2,-2.2 -7.9 418.6,2,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Power_Pole_Addons,StaticMesh,287.6 77.8 740.8,-4.0 22.2 488.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Power_Pole_Light,StaticMesh,26.6 227.2 32.7,-0.0 100.3 11.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Pumpkin_1,StaticMesh,33.8 34.7 23.5,-0.3 -0.9 11.7,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Pumpkin_2,StaticMesh,29.8 29.5 29.2,-0.5 -0.3 14.6,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Pumpkin_Sign,StaticMesh,74.4 7.3 115.3,0.3 1.3 38.8,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Refrigerator_Old,StaticMesh,74.5 78.9 186.1,2.9 1.6 93.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/River_Stone_1,StaticMesh,23.9 17.0 21.8,-0.8 0.9 0.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/River_Stone_2,StaticMesh,22.7 25.0 21.7,1.1 0.5 -1.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/River_Stone_3,StaticMesh,27.9 18.5 12.6,-0.5 1.1 0.6,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/River_Stone_4,StaticMesh,25.9 26.9 16.3,0.4 -0.1 0.7,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/River_Stone_Set_1,StaticMesh,59.8 71.7 6.1,-9.4 -8.3 0.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Road_Sign,StaticMesh,83.7 5.5 330.6,0.0 0.5 131.1,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Rocking_Chair,StaticMesh,73.7 104.2 143.1,0.0 0.0 71.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Rock_1,StaticMesh,78.3 47.2 33.0,2.4 -0.7 3.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Satellite_Dish,StaticMesh,77.0 102.4 130.0,-31.3 51.2 48.9,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Shopping_Cart,StaticMesh,74.1 135.3 119.2,1.6 -3.5 59.6,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Side_Shed,StaticMesh,178.2 281.4 270.9,0.6 -0.1 112.6,3,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Spoon,StaticMesh,17.6 4.7 1.1,1.6 -0.0 0.6,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Stone_Chimney,StaticMesh,93.6 185.4 578.8,-40.5 0.1 289.1,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Tire,StaticMesh,70.1 70.1 19.6,0.0 -0.0 9.7,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Tray,StaticMesh,76.8 49.1 9.0,0.0 -0.0 4.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Tree_Stump_1,StaticMesh,153.2 159.5 87.0,0.0 2.1 38.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Utility_Box_1a,StaticMesh,83.5 42.5 120.7,0.1 1.1 60.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Utility_Box_1b,StaticMesh,36.2 30.4 92.8,-0.1 0.2 46.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Utility_Box_2a,StaticMesh,71.3 36.2 102.8,-0.0 1.0 51.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Utility_Box_2b,StaticMesh,31.9 31.0 102.8,0.0 1.0 51.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Wheel_Barrow,StaticMesh,199.4 70.1 76.6,34.0 -0.0 36.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Wooden_Boat,StaticMesh,146.4 399.3 80.3,0.0 23.3 40.2,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Wooden_Crate,StaticMesh,90.4 90.4 75.3,0.1 -0.2 37.7,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Wooden_Crate_1,StaticMesh,53.4 34.8 23.4,-0.0 0.1 11.7,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Wooden_Crate_2,StaticMesh,54.7 35.7 21.2,-0.1 0.1 10.6,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Wooden_Stairs,StaticMesh,109.5 82.2 70.4,0.1 0.4 30.4,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Wooden_Table_Small,StaticMesh,70.7 114.9 84.7,-0.0 -0.0 42.1,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Props/Blueprints/Mailbox,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Props/Blueprints/Outhouse,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Props/Blueprints/Plastic_Trash_Bin,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Props/Blueprints/Plastic_Trash_Bin_2,Blueprint
+/Game/Modular_Rural_Cabin/Meshes/Unique/Diorama_Ground,StaticMesh,3543.7 3455.2 364.0,47.2 -1.7 -16.6,2,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Unique/Diorama_Water,StaticMesh,953.1 3434.1 137.9,1331.8 -1.0 -142.2,2,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Unique/Pole_Cables,StaticMesh,532.9 3359.6 386.1,-151.1 -247.6 -184.0,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Unique/ShowcaseFloor,StaticMesh,3115.8 3115.8 299.9,0.0 0.0 149.9,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Meshes/Utility/Reference_man,StaticMesh,114.1 47.5 185.2,0.0 13.4 92.5,1,1,0,False,metadata
+/Game/Modular_Rural_Cabin/Textures/Decals/Dirt_Track_1_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Dirt_Track_1_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Dirt_Track_1_Opacity,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Dirt_Track_2_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Dirt_Track_2_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Dirt_Track_2_Opacity,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Dirt_Track_Gradient_Opacity,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Forest_Ground_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Forest_Ground_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Forest_Ground_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Leaking_1_Alpha,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Leaking_2_Alpha,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Scattered_Leaves_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Scattered_Leaves_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Decals/Scattered_Leaves_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Bark_Pine_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Bark_Pine_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Bark_Pine_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Birch_Bark_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Birch_Bark_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Birch_Bark_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Corrugated_Sheet_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Corrugated_Sheet_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Corrugated_Sheet_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Dirt_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Dirt_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Dirt_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Fabric_Detail_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Grass_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Grass_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Grass_Height,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Grass_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Ground_Dirt_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Ground_Dirt_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Ground_Dirt_Height,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Ground_Dirt_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Metal_Generic_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Metal_Generic_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Metal_Generic_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Metal_Roof_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Moss_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Moss_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Moss_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Mud_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Mud_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Mud_Height,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Mud_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Rocky_Ground_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Rocky_Ground_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Rocky_Ground_height,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Rocky_Ground_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Rock_Detail_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Rust_Generic_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Rust_Generic_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Rust_Generic_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Rust_Roof_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Sand_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Sand_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Sand_height,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Sand_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Stone_Wall_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Stone_Wall_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Stone_Wall_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Water_2_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Water_2_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Water_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Water_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wooden_Planks_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wooden_Planks_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wooden_Planks_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Detail_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Detail_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Detail_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Floor_01_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Floor_01_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Floor_01_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Generic_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Generic_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Generic_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Old_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Old_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Old_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Paint_Overlay_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Paint_Overlay_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Paint_Overlay_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Planks_01_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Planks_01_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Planks_01_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Planks_Floor_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Planks_Floor_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Planks_Floor_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Tiling/Wood_Planks_Paint_Mask,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Air_Conditioning_Unit_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Air_Conditioning_Unit_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Air_Conditioning_Unit_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Axes_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Axes_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Axes_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Barbecue_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Barbecue_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Barbecue_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Birch_Branches_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Birch_Branches_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Birch_Branch_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Bush_1_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Bush_1_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Bush_1_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Caravan_addons_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Caravan_addons_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Caravan_addons_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Caravan_DMAR,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Caravan_Windows_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Caravan_Windows_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Caravan_Windows_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Cardboard_Boxes_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Cardboard_Boxes_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Cardboard_Boxes_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Cardboard_Boxes_Open_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Cardboard_Boxes_Open_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Cardboard_Boxes_Open_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Cat_Tail_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Cat_Tail_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Cat_Tail_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Door_01_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Door_01_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Door_01_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Fence_Old_DMAR,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Flag_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Flag_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Flag_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Grass_Patch_1_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Grass_Patch_1_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Grass_Patch_1_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Grass_Patch_2_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Grass_Patch_2_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Grass_Patch_2_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Ivy_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Ivy_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Ivy_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Mailbox_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Mailbox_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Mailbox_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Barrel_1_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Barrel_2_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Barrel_3_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Barrel_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Barrel_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Bucket_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Bucket_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Bucket_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Chimney_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Chimney_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Chimney_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Overhang_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Overhang_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Metal_Overhang_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Office_Chair_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Office_Chair_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Office_Chair_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Old_Planks_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Old_Planks_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Old_Planks_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Old_Sofa_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Old_Sofa_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Old_Sofa_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Outhouse_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Outhouse_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Outhouse_DMAR,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Outhouse_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pallet_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pallet_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pallet_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Picnic_Table_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Picnic_Table_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Picnic_Table_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pier_DMAR,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pine_Branches_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pine_Branches_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pine_Branches_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Plastic_Chair_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Plastic_Chair_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Plastic_Chair_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Plastic_Trash_Bin_2_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Plastic_Trash_Bin_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Plastic_Trash_Bin_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Plastic_Trash_Bin_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Power_Pole_addons_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Power_Pole_addons_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Power_Pole_addons_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Power_Pole_DMAR,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Power_Pole_Light_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Power_Pole_Light_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Power_Pole_Light_Emissive,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Power_Pole_Light_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pumpkins_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pumpkins_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pumpkins_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pumpkin_Sign_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pumpkin_Sign_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Pumpkin_Sign_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Refrigerator_Old_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Refrigerator_Old_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Refrigerator_Old_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/River_Stones_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/River_Stones_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/River_Stones_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Road_Sign_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Road_Sign_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Road_Sign_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Rocking_Chair_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Rocking_Chair_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Rocking_Chair_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Rock_1_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Rock_1_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Rock_1_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Satellite_Dish_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Satellite_Dish_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Satellite_Dish_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Shopping_Cart_basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Shopping_Cart_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Shopping_Cart_normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Shrubs_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Shrubs_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Shrubs_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Side_Shed_DMAR,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Stone_Chimney_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Stone_Chimney_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Stone_Chimney_DMAR,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Stone_Chimney_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Table_Props_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Table_Props_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Table_Props_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Tire_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Tire_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Tire_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/tree_Stump_1_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Tree_Stump_1_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Tree_Stump_1_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/T_TT_Pine_Tree_Bark_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/T_TT_Pine_Tree_Bark_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/T_TT_Pine_Tree_Bark_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/T_UT_Pine_Tree_Branches_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/T_UT_Pine_Tree_Branches_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/T_UT_Pine_Tree_Branches_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/UtilityBoxes_1_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/UtilityBoxes_1_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/UtilityBoxes_1_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/UtilityBoxes_2_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/UtilityBoxes_2_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/UtilityBoxes_2_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wheel_Barrow_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wheel_Barrow_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wheel_Barrow_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Window_Frame_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Window_Frame_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Window_Frame_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Window_Glass_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Window_Glass_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Window_Glass_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Boat_DMAR,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Crates_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Crates_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Crates_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Crate_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Crate_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Crate_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Logs_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Logs_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Logs_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Stairs_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Stairs_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Stairs_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Table_Small_BaseColor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Table_Small_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Unique/Wooden_Table_Small_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Utility/Default_Basecolor,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Utility/Default_DET,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Utility/Default_Emissive,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Utility/Default_Normal,Texture2D
+/Game/Modular_Rural_Cabin/Textures/Utility/T_TT_Gradient_Mask,Texture2D
+/Game/Oregon/Timber_HLODLayer_Instanced,HLODLayer
+/Game/Oregon/Timber_HLODLayer_Merged,HLODLayer
+/Game/Oregon/Timber,World
+/Game/Winter/Abandoned,Material
+/Game/Winter/AbHouse_AmbientOcclusion,Texture2D
+/Game/Winter/AbHouse_Base_Color,Texture2D
+/Game/Winter/AbHouse_Metallic,Texture2D
+/Game/Winter/AbHouse_Normal,Texture2D
+/Game/Winter/AbHouse_Roughness,Texture2D
+/Game/Winter/Mountain,Material
+/Game/Winter/Rime,Texture2D
+/Game/Winter/Timber,Texture2D
+/Game/Winter/ValleySnow,Texture2D
+/Game/Winter/WinterSurface,Material
+/Game/Winter/Gear/CanvasMasks,Texture2D
+/Game/Winter/Gear/CanvasNormal,Texture2D
+/Game/Winter/Gear/LeatherMasks,Texture2D
+/Game/Winter/Gear/LeatherNormal,Texture2D
+/Game/Winter/Gear/M_Canvas,Material
+/Game/Winter/Gear/M_Leather,Material
+/Game/Winter/Gear/M_Oak,Material
+/Game/Winter/Gear/M_Steel,Material
+/Game/Winter/Gear/OakMasks,Texture2D
+/Game/Winter/Gear/OakNormal,Texture2D
+/Game/Winter/Gear/SteelMasks,Texture2D
+/Game/Winter/Gear/SteelNormal,Texture2D
+/Game/__ExternalActors__/Oregon/Timber/0/0F/32UFSVP9EHSEEWPALS02O2,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/0/3T/5UOJG3U3R5USYNCF22BOPY,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/0/IT/J76YABUS6HPKP23Q2AWXDU,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/0/JL/LQSMKDNFK5S2K1P9FG5B7L,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/2/1X/2EX0WJ1D2SGJ2AW36OTVR9,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/2/D2/SAUH86A0E106CP8F2DGAY1,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/2/JJ/G5V3SIGMJ6XY6DTP4AO3IQ,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/2/TX/T4KP3WQL33HSX5TLQ8TINJ,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/2/VX/RDR9JFNG4EL1LJ53KX0AHD,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/2/YY/NSV0R0R5BU9R1AXUHTJAKA,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/3/B4/LJ452XWUVBPRDJDOJ8MDVS,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/3/ES/15UEP7O6EASMEKE82Z02BQ,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/3/I2/HGX9ZX4S6SPQOBYUENJ0G3,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/3/XZ/GB2YZQEAFN89QV47E899JY,Landscape
+/Game/__ExternalActors__/Oregon/Timber/4/0Q/95KELNCK3Y23639EAI1K77,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/4/AY/ZE36WLLJFK27VH43NA7ISJ,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/4/BQ/PICHXU84HTCPN6BKZ9FRFL,WorldDataLayers
+/Game/__ExternalActors__/Oregon/Timber/4/L9/8KX8EDN5SWDL4JGHDDGJHQ,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/4/LK/SBZQFII8RCU819QGEQZ6YD,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/4/R5/YIRO0OWUZQQS1HV5N451R2,WorldPartitionMiniMap
+/Game/__ExternalActors__/Oregon/Timber/4/VP/PQ4CK815W9C6CZHUNJD606,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/5/09/DJRM056ZLWAFHPVE0Z62L6,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/5/9Z/YF6R10EUF46NBAPPZ0WI5D,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/5/BJ/A18OCKRSYCDS2MAX3HBTVV,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/5/M2/N999X4Z7MWJ93E86OZYJN0,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/5/M3/RCDT4L86JEW7UQ4A2TKB7J,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/5/M4/HWXJPGO657WP1NPWDRDJXI,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/5/TN/JOS66B7UO0G3I6NUFW3Q14,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/6/C3/G9QQY0U2G0EDF15FC3K2GZ,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/6/KH/GL9VNUZ421H7BITOYH2VK0,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/6/T7/BTCXO7CWH7NAY6FXC5QFXR,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/6/XL/IE5X0AHKORTWIM6R523TTK,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/7/61/Y7GJCQ5DKG3N4L30QU3MVK,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/7/FR/U5AGYTGH1FRI35G3DPBFVV,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/8/2C/SWT7ROD5A0L2T8L0X69CAU,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/8/84/24IBGMC1CFGXB19X1PBVNL,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/8/EW/SP3Q4ADPTI8NOQDV3H5OD3,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/8/JY/HYVLBEAMDB6HM9G5IOU5AA,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/8/OT/QA1P9S7T0LGEXOO587DE5L,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/8/RS/XA7T8S44CYK7478WXEM9JL,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/9/C2/ZHP474TO8R2XH8NKX2SLYE,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/9/CL/U1U7J2UI8TA90CIL79D8RE,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/9/MM/4R8LSFETPJ9AOODHD36LPL,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/A/1A/12MZJ37ZY5X5S9Z7XSQS26,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/A/BQ/YG1YAQE2BFWNHSG17NQM2H,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/A/BZ/5H1MPS7BVTI7VXUINJZ6H7,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/A/C8/P7YFO1IRCTGBFVVUJTNYLW,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/A/I6/UL0FHYU5PCKFM1G3K5B8ZP,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/A/RV/NDAKRSHJI5SEOQ1F7UCZU2,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/B/YT/8IW4VMP94E861LWUL0FVKT,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/C/75/NGUWZ3KRX95XWPUC7KK0HT,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/C/B1/370KBPSJSO7LOSOK3788HA,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/C/C4/I1N37D45N19OUB238IMCM9,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/C/F5/RD0Z8RXEBAVVZRSIYKL10E,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/C/MX/TXN9OZAWSPJ6ZWHFEB5AU9,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/C/UB/CO0NZN0W7TCVGS6L6MM34R,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/C/W6/BQ48DZWUW0OWVDB5H1FLGA,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/C/ZF/N0YXG2OB2XBKJAJZ8WL6S6,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/D/0Y/SHX7JOBS1JINCTKB6C89CD,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/D/2L/XN1BO7GUAZR2D5TUCXF9R4,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/D/FC/1PIXEUZ3QFEIKWNJFMKOWV,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/D/GO/Q8WNEXYB8EHS5ND3Z6R4NH,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/D/TO/SBUD1TUDFBOWIT29PDSVXB,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/E/38/F71JHGNHO1O23TXWU29YR6,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/E/BI/AT0LRPMLIU30C4MMGBDR5Q,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/E/V0/ZLJCKQ71AJB86O1H47CXBF,LandscapeStreamingProxy
+/Game/__ExternalActors__/Oregon/Timber/F/5L/LTHN32IHN7NPEXEYB6PJ65,LandscapeStreamingProxy
+Content\Runtime\abandoned.m37,.m37
+Content\Runtime\Brick.png,.png
+Content\Runtime\Hide.png,.png
+Content\Runtime\Infected.png,.png
+Content\Runtime\Parker.png,.png
+Content\Runtime\Powers.json,.json
+Content\Runtime\Powers.r16,.r16
+Content\Runtime\Rimewalker.png,.png
+Content\Runtime\Road.png,.png
+Content\Runtime\Romero.m37,.m37
+Content\Runtime\Romero0.png,.png
+Content\Runtime\Romero2.png,.png
+Content\Runtime\Romero4.png,.png
+Content\Runtime\Romero6.png,.png
+Content\Runtime\Romero8.png,.png
+Content\Runtime\Snowpack.png,.png
+Content\Runtime\Survivor.png,.png
+Content\Runtime\Twill.png,.png
+Content\Runtime\walk.m37,.m37
+Content\Runtime\Walker.png,.png
+Content\Runtime\walker.uv,.uv
+Content\Runtime\Walnut.png,.png
+Content\Runtime\Zones.bin,.bin
+Content\Runtime\HUD\Cold.png,.png
+Content\Runtime\HUD\Gauge.ttf,.ttf
+Content\Runtime\HUD\Health_fill.png,.png
+Content\Runtime\HUD\Health_low.png,.png
+Content\Runtime\HUD\Health_track.png,.png
+Content\Runtime\HUD\Round_empty.png,.png
+Content\Runtime\HUD\Round_full.png,.png
