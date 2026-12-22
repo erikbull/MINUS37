@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "WinterSurface.h"
 #include "Components/StaticMeshComponent.h"
 #include "EngineUtils.h"
 
@@ -46,6 +47,11 @@ void AFrostPawn::RescueStep(float D)
     if (RescueLeft<=0)
     {
         RescueLeft=CoopRescue::Window;
+        FVector Landing=FreeFlight ? FlightStart : GetActorLocation();
+        Landing.Z=WinterSurface(DistrictOwner(),Landing,Landing.Z);
+        SetActorLocation(Landing);
+        FreeFlight=false;
+        JumpMotion={};
         Game.Hp=0;
         Game.Bag=Menu=Inspect=false;
         if (MovingItem) MovingItem->SetVisibility(false,true);
@@ -63,7 +69,7 @@ void AFrostPawn::RescueStep(float D)
         for (int I=0;I<16;++I)
         {
             FVector P=Origin+FRotator(0,I*22.5,0).Vector()*Radius;
-            P.Z=Host.Terrain(P.X,P.Y);
+            P.Z=WinterSurface(Host,P,Origin.Z);
             if (!Host.Crossing(P.X,P.Y) || FMath::Abs(P.Z-Origin.Z)>450 ||
                 !Host.Clear(P+FVector(0,0,40),P+FVector(0,0,165),36)) continue;
             bool Busy=false;

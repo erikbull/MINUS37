@@ -228,6 +228,7 @@ public:
  USceneComponent* Dressing=nullptr;
  UProceduralMeshComponent* Coat=nullptr;
  bool FreeFlight=false;
+ FVector FlightStart=FVector::ZeroVector;
  FVector Travel=FVector::ZeroVector;
  Winter::Jump JumpMotion;
  float ViewAngle=164;

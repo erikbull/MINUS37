@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "WinterSurface.h"
 #include "Components/SceneComponent.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
@@ -49,7 +50,7 @@ int Latest(FCoopWorld& Out)
 
 void AFrostPawn::Capture(FCoopMember& Out) const
 {
-    Out.Position=GetActorLocation();
+    Out.Position=FreeFlight ? FlightStart : GetActorLocation();
     Out.Heading=Yaw;
     Out.Pitch=Pitch;
     Out.Remaining=RescueLeft;
@@ -81,7 +82,12 @@ bool AFrostPawn::SaveSession()
     Session.BarrierOpen=PassOpen;
     Session.BarrierLift=PassLift;
     for (TActorIterator<AFrostPawn> It(GetWorld());It;++It)
-        if (It->Joined) It->Capture(Session.Members.FindOrAdd(It->Member));
+        if (It->Joined)
+        {
+            auto& Data=Session.Members.FindOrAdd(It->Member);
+            It->Capture(Data);
+            if (It->JumpMotion.Airborne) Data.Position.Z=WinterSurface(*this,Data.Position,Data.Position.Z);
+        }
     Session.Taken.Reset();
     for (int I=0;I<Items.Num();++I)
         if (Items[I].Kind<0) Session.Taken.Add(I);

@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "WinterSurface.h"
 #include "TimberLots.h"
 #include "ValleyWeather.h"
 #include "FrostlineWidget.h"
@@ -74,29 +75,7 @@ void AFrostPawn::InputStep(float D,APlayerController* PC){
  bool Sprint=!Low&&Down(EKeys::LeftShift)&&!Down(EKeys::RightMouseButton)&&Down(EKeys::W);
  if(Game.Bag)Move=FVector::ZeroVector;
  const FVector Desired=Move.GetSafeNormal()*Game.Speed(Low,Sprint)*(1-.4*Sight);
- auto WalkSurface=[this](FVector Point,double Feet){
-  for(int I=0;I<UE_ARRAY_COUNT(TimberLots::Centers);I++){
-   const auto& Lot=TimberLots::Centers[I];
-   if(!TimberLots::Upstairs(I) || FMath::Abs(Point.X-Lot.X)>690 || FMath::Abs(Point.Y-Lot.Y)>690)continue;
-   const float Base=DistrictOwner().Terrain(Lot.X,Lot.Y);
-   if(FMath::Abs(Point.Y-Lot.Y-200)<85){
-    const double Step=FMath::Clamp((Point.X-Lot.X+300)*.5,0.,300.);
-    if(Feet>=Base+Step-30 && (Step>0 || Feet<Base+150))return float(Base+Step);
-   }
-   if(Feet>Base+220)return Base+300;
-  }
-  const double Run=3360.-FMath::Abs(Point.X-91000.);
-  if(Run>0 && FMath::Abs(FMath::Abs(Point.Y+119000.)-2450.)<80){
-   const double Deck=FMath::Min(256.,Run*256./480.);
-   if(Feet+32>=Deck)return float(Deck);
-  }
-  for(const FVector& Base:DistrictOwner().CabinBases){
-   const double Edge=FMath::Max(FMath::Abs(Point.X-Base.X),FMath::Abs(Point.Y-Base.Y));
-   if(Edge<690)return float(Base.Z);
-   if(Edge<850)return float(FMath::Lerp(Base.Z,double(DistrictOwner().Terrain(Point.X,Point.Y)),(Edge-690)/160.));
-  }
-  return DistrictOwner().Terrain(Point.X,Point.Y);
- };
+ auto WalkSurface=[this](FVector Point,double Feet){return WinterSurface(DistrictOwner(),Point,Feet);};
  if(!Game.Bag&&Tap(EKeys::J)){
   if(FreeFlight){
    FVector Ground(P.X,P.Y,WalkSurface(P,P.Z));
@@ -108,7 +87,7 @@ void AFrostPawn::InputStep(float D,APlayerController* PC){
    if(Safe){P=Ground;FreeFlight=false;Notify(TEXT("Полёт выключен"));}
    else Notify(TEXT("Нет места для посадки"));
   }else{
-   FreeFlight=true;Low=false;Notify(TEXT("Полёт  •  J — посадка"));
+   FlightStart=P;FreeFlight=true;Low=false;Notify(TEXT("Полёт  •  J — посадка"));
   }
   Travel=FVector::ZeroVector;JumpMotion={};Stride=0;
  }
