@@ -46,7 +46,7 @@ void AFrostPawn::Shoot(){
   double End=6500;
   for(double T=25;T<=6500;T+=25)if(!Clear(From,From+Dir*T)||From.Z+Dir.Z*T<0){End=T;break;}
   FFrostEnemy* Victim=nullptr;
-  for(auto& E:Enemies)if(E.Health>0){
+  for(auto& E:DistrictOwner().Enemies)if(E.Health>0){
    const double Half=E.Icy?92.25*E.Scale():100.;
    FVector Center=E.Root->GetComponentLocation()+FVector(0,0,Half);
    double D=FVector::DotProduct(Center-From,Dir);
@@ -54,10 +54,10 @@ void AFrostPawn::Shoot(){
    if(D>0&&D<End&&Q.Size2D()<34*E.Scale()&&FMath::Abs(Q.Z)<Half){Victim=&E;End=D;}
   }
   FVector Point=From+Dir*End;
-  if(I<3)DrawDebugLine(GetWorld(),Game.Pistol?Sidearm->GetComponentLocation():Game.ScopedGun?LongGun->GetComponentLocation():Flare->GetComponentLocation(),Point,FColor(255,209,111),false,.06f,0,1.3f);
+  if(I<3&&!Leader.IsValid())DrawDebugLine(GetWorld(),Game.Pistol?Sidearm->GetComponentLocation():Game.ScopedGun?LongGun->GetComponentLocation():Flare->GetComponentLocation(),Point,FColor(255,209,111),false,.06f,0,1.3f);
   if(Victim){
    Victim->Health-=Game.Pistol?39:Game.ScopedGun?145:24*FMath::Clamp(1-End/5500.,.34,1.);
-   Splat(Point,Dir);
+   DistrictOwner().Splat(Point,Dir);
   }
  }
 }

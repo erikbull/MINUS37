@@ -38,6 +38,10 @@ float AFrostPawn::Terrain(double X,double Y)const{
    return FMath::Lerp(A(Sample)+36,Ground,FMath::SmoothStep(710.,1450.,Distance));
   }
  }
+ if(X< -27500&&X> -35000&&FMath::Abs(Y)<2100){
+  const double Mask=FMath::Min(FMath::SmoothStep(27500.,29500.,-X),1-FMath::SmoothStep(33400.,35000.,-X))*(1-FMath::SmoothStep(740.,2100.,FMath::Abs(Y)));
+  return FMath::Lerp(Ground,820.,Mask);
+ }
  return Ground;
 }
 void AFrostPawn::Valley(){
@@ -106,6 +110,8 @@ void AFrostPawn::Valley(){
   for(int J=0;J<=Count;J++)for(int I=0;I<=Count;I++){
    int X=TX*252+4*I,Y=TY*252+4*J;
    double Z=Height(X,Y);
+   if(X*Step-200000< -27500&&X*Step-200000> -35000&&FMath::Abs(Y*Step-200000)<2100)
+    Z=Terrain(X*Step-200000,Y*Step-200000);
    P.Emplace(I*4*Step,J*4*Step,Z-3);
    int A=X/4,B=Y/4,L=B*Width+A;
    FVector Normal(Field[L-(A>0)]-Field[L+(A<Width-1)],
@@ -179,6 +185,13 @@ void AFrostPawn::Valley(){
   M->SetupAttachment(WorldRoot);M->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,Name));
   M->SetCollisionEnabled(ECollisionEnabled::NoCollision);M->SetCullDistances(28000,52000);M->RegisterComponent();return M;
  };
+ const FVector2D EdgeLots[]={{-8100,1800},{-9500,5600},{-4200,7900},{1900,8500},{7100,7600},{-6000,-8100},{5200,-8400},{-9500,-7400}};
+ for(int I=0;I<UE_ARRAY_COUNT(EdgeLots);I++){
+  const auto& XY=EdgeLots[I];
+  const FVector Base(XY.X,XY.Y,Terrain(XY.X,XY.Y)+16);
+  Piece(WorldRoot,Base-FVector(0,0,51),{1378,1378,100},0x494745);
+  Cabin(Base,900,0x776553,2*I+1);
+ }
  auto* Pine=Batch(TEXT("/Game/Modular_Rural_Cabin/Meshes/Foliage/SM_Pine_Tree_01"));
  if(UStaticMesh* Tree=Pine->GetStaticMesh()){
   auto Box=Tree->GetBoundingBox();
@@ -189,6 +202,7 @@ void AFrostPawn::Valley(){
    double Radius=I<2100?25600:199900;
    double X=Rand.FRandRange(-Radius,Radius),Y=Rand.FRandRange(-Radius,Radius);
    if(TimberLots::InYard(X,Y,1260))continue;
+   if(CabinBases.ContainsByPredicate([&](const FVector& C){return FMath::Abs(C.X-X)<1080&&FMath::Abs(C.Y-Y)<1080;}))continue;
    if(I>=2100){
     if(FMath::Max(FMath::Abs(X),FMath::Abs(Y))<25600)continue;
     if(Zones.Num()!=160000)continue;
@@ -222,6 +236,7 @@ void AFrostPawn::Valley(){
  Blocks.Add(FBox(FVector(-11480,-1020,0),FVector(-10780,-760,300)));
  for(int S:{-1,1}){
   Prop(TEXT("Road_Sign"),{-11850,S*353.,0},90);
+  Blocks.Add(FBox(FVector(-11861,S*353.-11,0),FVector(-11839,S*353.+11,240)));
   for(int I=0;I<3;I++){
    FVector M(-11700+I*89,S*(310+I*48),0);
    Prop(TEXT("Metal_Barrel"),M,23.*I);
@@ -230,7 +245,11 @@ void AFrostPawn::Valley(){
   }
   auto* Gate=Node(WorldRoot,{-11820,S*292.,96});
   Gate->SetRelativeRotation({0,0,S*67.});
-  for(int I=0;I<9;I++)Piece(Gate,{0,-S*(15.+I*30),0},{9,30,16},I%2?0xa63321:0xe6e1d8);
+  for(int I=0;I<9;I++){
+   const FVector Mid(0,-S*(15.+I*30),0);
+   Piece(Gate,Mid,{9,30,16},I%2?0xa63321:0xe6e1d8);
+   Blocks.Add(FBox(Mid-FVector(4.5,15,8),Mid+FVector(4.5,15,8)).TransformBy(Gate->GetComponentTransform()));
+  }
  }
  // Receiving yard on the graded industrial terrace. Keep the truck lane clear.
  FactoryHall();
@@ -274,5 +293,41 @@ void AFrostPawn::Valley(){
   Site.Z=Terrain(Site.X,Site.Y)+25;
   Cabin(Site,Index%2?1200:900,0x776553,Index+6);
  }
+ // Group exposed granite and broken concrete around existing forest clearings.
+ auto Scatter=[&](const TCHAR* Path,int Every,double Span,bool Rubble){
+  auto* Group=Batch(Path);
+  if(!ensure(Group->GetStaticMesh()))return;
+  FRandomStream Stream(Rubble?7031:3702);
+  const FBox Local=Group->GetStaticMesh()->GetBoundingBox();
+  TArray<FTransform> Transforms;
+  for(int I=0;I<Pine->GetInstanceCount();I+=Every){
+   FTransform Anchor;Pine->GetInstanceTransform(I,Anchor);
+   const FVector Center=Anchor.GetLocation();
+   if(Rubble && FMath::Abs(Center.Y)>22000 && FMath::Abs(Center.Y+110000)>7500)continue;
+   const int Count=Stream.RandRange(2,5);
+   for(int J=0;J<Count;J++){
+    FVector At=Center+FRotator(0,Stream.FRandRange(0,360),0).Vector()*Stream.FRandRange(165,560);
+    if(TimberLots::InYard(At.X,At.Y,1500)||FMath::Abs(At.Y)<1180||FMath::Abs(At.X)<1200||
+       (At.X>-7200&&At.X<13100&&FMath::Abs(At.Y)<7100)||
+       (FMath::Abs(At.X-91000)<31500&&FMath::Abs(At.Y+119000)<24000)||
+       FMath::Abs(At.X/100-RiverX(At.Y/100))<Bank(At.Y/100)+2)continue;
+    if(CabinBases.ContainsByPredicate([&](const FVector& C){return FVector::DistSquared2D(C,At)<1400.*1400.;}))continue;
+    const double K=Span*Stream.FRandRange(.52,1.12)/(Local.GetSize().GetMax()*(1+.45*J));
+    FTransform Pose(FRotator(0,Stream.FRandRange(0,360),0),FVector::ZeroVector,FVector(K));
+    const FBox Bounds=Local.TransformBy(Pose);
+    At.Z=Terrain(At.X,At.Y)+Bounds.GetExtent().Z*(Rubble?.86:.56);
+    Pose.SetTranslation(At-Bounds.GetCenter());Transforms.Add(Pose);
+    const FVector R=Bounds.GetExtent()*FVector(.78,.78,.95);
+    if(At.Z+R.Z-Terrain(At.X,At.Y)<16)continue;
+    for(int CX=FMath::FloorToInt((At.X-R.X)/2000);CX<=FMath::FloorToInt((At.X+R.X)/2000);CX++)
+     for(int CY=FMath::FloorToInt((At.Y-R.Y)/2000);CY<=FMath::FloorToInt((At.Y+R.Y)/2000);CY++)
+      PineCells.FindOrAdd(FIntPoint(CX,CY)).Add(FBox(At-R,At+R));
+   }
+  }
+  Group->AddInstances(Transforms,false,false,false);
+  UE_LOG(LogTemp,Display,TEXT("M37 scatter %s count=%d"),Path,Transforms.Num());
+ };
+ Scatter(TEXT("/Game/Winter/Boulder/boulder_01_1k/StaticMeshes/boulder_01_1k"),17,260,false);
+ Scatter(TEXT("/Game/Scene_Warehouse/Assets/MS/3D/Urb_Roa_Debris_Concrete_Damaged_04/SM_Urb_Roa_Debris_Concrete_Damaged_04"),21,185,true);
  UE_LOG(LogTemp,Display,TEXT("M37 terrain 4033; pines=%d; crossings=3"),Pine->GetInstanceCount());
 }

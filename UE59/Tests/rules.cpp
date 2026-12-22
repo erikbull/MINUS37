@@ -2,6 +2,7 @@
 #include "../Source/Minus37/HudState.h"
 #include "../Source/Minus37/Rules.h"
 #include "../Source/Minus37/FrostlineState.h"
+#include "../Source/Minus37/Public/UI/MenuPresentation.h"
 #include <cassert>
 #include <cstdio>
 int main(){
@@ -23,6 +24,17 @@ int main(){
         title.Move(1);
         assert(title.Accept() == Cue::Open && title.Screen == Page::Settings);
         assert(title.Accept() == Cue::None && title.Back() == Cue::Back && title.Selection == 2);
+        for(bool saved:{false,true}){
+            title=TitleState{};
+            title.CoopEnabled=true; title.CanResume=saved;
+            assert(title.Count()==5+int(saved));
+            for(int i=0;i<=title.ExtraRows();++i){title.Select(i);assert(title.Accept()==Cue::Start);}
+            title.Move(1); assert(title.Accept()==Cue::Open && title.Screen==Page::Dossier);
+            title.Back(); title.Move(1); assert(title.Accept()==Cue::Open && title.Screen==Page::Settings);
+            title.Back(); title.Move(1); assert(title.Accept()==Cue::Open && title.Screen==Page::Exit);
+        }
+        assert(MenuPcmAmount(9,10,5)==1 && MenuPcmAmount(10,10,5)==0);
+        assert(DistrictBlock(-4800,-4800)==0 && DistrictBlock(4800,0)==-1);
         puts("PASS: title actions, focus wrap, return, exit confirmation");
     }
  for(int Rate:{30,60,120}){

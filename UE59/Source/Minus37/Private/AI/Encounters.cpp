@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "EngineUtils.h"
 #include "TimberLots.h"
 #include "ValleyWeather.h"
 #include "FrostlineWidget.h"
@@ -37,7 +38,7 @@ void AFrostPawn::SpawnMob(FVector Pos,bool Icy){
  E.Model=NewObject<UProceduralMeshComponent>(this);E.Model->SetupAttachment(E.Root);E.Model->RegisterComponent();PoseEnemy(E,0);
 }
 void AFrostPawn::Noise(float Radius){
- for(auto& E:Enemies)if(FVector::Dist(E.Root->GetComponentLocation(),GetActorLocation())<Radius){
+ for(auto& E:DistrictOwner().Enemies)if(FVector::Dist(E.Root->GetComponentLocation(),GetActorLocation())<Radius){
   E.Goal=GetActorLocation();E.Memory=FMath::Clamp(Radius*.0058f,4.f,36.f);
  }
 }
@@ -48,7 +49,17 @@ void AFrostPawn::UpdateEnemies(float D){
   if(E.Health<=0){
    Rotation.Roll=FMath::Min(89.,Rotation.Roll+D*160);E.Root->SetRelativeRotation(Rotation);continue;
   }
-  FVector A=E.Root->GetComponentLocation();double Dist=(A-P).Size();
+  FVector A=E.Root->GetComponentLocation();
+  AFrostPawn* Target=this;
+  if(Coop){
+   double Best=DBL_MAX;
+   for(TActorIterator<AFrostPawn> It(GetWorld());It;++It)
+    if(It->Joined && It->Game.Hp>0 && FVector::DistSquared(A,It->GetActorLocation())<Best){
+     Target=*It; P=It->GetActorLocation();Best=FVector::DistSquared(A,P);
+    }
+   if(Best==DBL_MAX)continue;
+  }
+  double Dist=(A-P).Size();
   if((E.Frame<16 && Dist<1400) || (E.Frame>=16 && Dist>=1650))
    PoseEnemy(E,E.Frame%16);
   E.Attack-=D;E.Memory-=D;
@@ -70,8 +81,8 @@ void AFrostPawn::UpdateEnemies(float D){
   if(!Forward.IsNearlyZero())E.Root->SetRelativeRotation(Forward.Rotation());
   if(Seen&&Dist<165*E.Scale()){
    if(E.Attack<=0){
-    E.Attack=1.5f;Hit=.5f;Game.MeleeHit(E.Icy);
-    if(E.Icy)Notify(TEXT("Обморожение • Согрейтесь у огня"));
+    E.Attack=1.5f;Target->Hit=.5f;Target->Game.MeleeHit(E.Icy);
+    if(E.Icy)Target->Notify(TEXT("Обморожение • Согрейтесь у огня"));
     Sound(115,.35f,true);
    }
    if(E.Model)E.Model->SetRelativeLocation({FMath::Max(0.,E.Attack-1.1)*105.,0,0});

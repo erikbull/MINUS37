@@ -41,7 +41,7 @@ struct FWinterRules {
  }
  static constexpr float Hour=60,DaySeconds=24*Hour;
  bool Withdrawal=false,Pistol=false;
- int Magazine=8,Mags=2;
+ int Magazine=8,Mags=2,SpareBullets=0;
  float Reload=0;
  bool Shotgun()const{return !Pistol&&!ScopedGun;}
  bool Switch(int Weapon){
@@ -55,7 +55,7 @@ struct FWinterRules {
  bool StartReload(){
   if(Reload>0||Bag||Hp<=0)return false;
   if(Pistol){
-   if(Mags<=0||Magazine>=8)return false;
+   if((Mags<=0&&SpareBullets<=0)||Magazine>=8)return false;
    Reload=1.25f;
   }else if(ScopedGun){
    if(RifleLoaded||Rounds<=0)return false;
@@ -85,7 +85,10 @@ struct FWinterRules {
    Open=Reload>.28f;
    if(!Reload)for(int I=0;I<2;I++)Cocked[I]=Barrel[I]==1;
   }else if(!Reload){
-   if(Pistol){--Mags;Magazine=8;}
+   if(Pistol){
+    if(SpareBullets>0){int N=std::min(8-Magazine,SpareBullets);Magazine+=N;SpareBullets-=N;}
+    else{--Mags;Magazine=8;}
+   }
    else{--Rounds;RifleLoaded=1;}
   }
  }

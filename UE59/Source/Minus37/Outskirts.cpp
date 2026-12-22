@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "Private/World/Furniture.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -158,6 +159,14 @@ void AFrostPawn::Outskirts(){
   Boards.Apply(House,0,Timber);
   FrostLayer.Apply(House,1,Finish(House,0xe5edf4,TEXT("Snowpack"),.91f));
   House->RegisterComponent();
+  FRoomPlacement Place{this,House,A,Blocks};
+  // Keep the porch sightline and the narrow doorway into the back room clear.
+  Place(K%2?TEXT("Dresser_01a"):TEXT("Desk_01a"),{340,-164,2},0);
+  Place(TEXT("Bed_02a"),{122,344,2},180);
+  Place(TEXT("Table_Small_01a"),{295,412,2},180);
+  Place(K%2?TEXT("Carpet_01"):TEXT("Carpet_02"),{588,10,2},0,false,.73,false);
+  Place(TEXT("Sink_01a"),{751,-107,2},90);
+  Place(K%3?TEXT("Chair_01"):TEXT("Chair_02"),{686,261,2},K%2?38:14,false);
   auto Wall=[&](double X,double Y,double X2,double Y2,double Top=365,double Bottom=-4){
    Blocks.Add(FBox(A+FVector(X,Y,Bottom),A+FVector(X2,Y2,Top)));
   };
