@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "Private/World/Routes.h"
 #include "TimberLots.h"
 #include "EngineUtils.h"
 #include "LandscapeProxy.h"
@@ -19,6 +20,7 @@ double Bank(double Y){return 19+4*sin(Y/163)+11*exp(-FMath::Square((Y-980)/120))
 constexpr double Bridges[]={0,-1100,1210};
 }
 bool AFrostPawn::Crossing(double X,double Y)const{
+ if(Y< -28000&&Y> -38000&&Cedar::Edge(X,Y)<140&&!Cedar::Deck(X,Y))return false;
  X/=100;Y/=100;
  for(double B:Bridges)if(FMath::Abs(Y-B)<3.15)return true;
  return FMath::Abs(X-RiverX(Y))>Bank(Y)+1;
@@ -42,11 +44,37 @@ float AFrostPawn::Terrain(double X,double Y)const{
   const double Mask=FMath::Min(FMath::SmoothStep(27500.,29500.,-X),1-FMath::SmoothStep(33400.,35000.,-X))*(1-FMath::SmoothStep(740.,2100.,FMath::Abs(Y)));
   return FMath::Lerp(Ground,820.,Mask);
  }
- return Ground;
+ return Cedar::Grade(X,Y,Ground,true);
 }
 void AFrostPawn::Valley(){
  if(!FFileHelper::LoadFileToArray(Relief,*(FPaths::ProjectContentDir()/TEXT("Runtime/Powers.r16")))||Relief.Num()!=4033*4033*2){
   Relief.Reset();UE_LOG(LogTemp,Error,TEXT("Missing Powers.r16"));return;
+ }
+#include "Private/World/Cedar.inl"
+ const FVector2D EdgeLots[]={{-6850,1950},{-9500,5600},{-3300,7840},{1900,8500},{7100,7600},{-3620,-7500},{5200,-8400},{-9500,-7400}};
+ for(int I=0;I<UE_ARRAY_COUNT(EdgeLots);I++){
+  const auto& XY=EdgeLots[I];
+  const FVector Base(XY.X,XY.Y,Terrain(XY.X,XY.Y)+16);
+  Piece(WorldRoot,Base-FVector(0,0,51),{1378,1378,100},0x494745);
+  Cabin(Base,900,0x776553,2*I+1);
+ }
+ // Spawn floor references before tessellating the snow field.
+ for(int Index=0;Index<UE_ARRAY_COUNT(TimberLots::Centers);Index++){
+  const auto& Lot=TimberLots::Centers[Index];
+  const FVector Base(Lot.X,Lot.Y,Terrain(Lot.X,Lot.Y));
+  Piece(WorldRoot,Base-FVector(0,0,66),{1378,1378,130},0x474440);
+  Cabin(Base,Index%2?1200:900,0x776553,20+Index);
+ }
+ const FVector CabinSites[]={
+  {8500,-8750,0},{14000,9000,0},{-10500,-3600,0},
+  {24000,3000,0},{41000,6000,0},{44000,5000,0},{65000,-5000,0},
+  {16000,-28000,0},{64000,-81000,0},{-41000,4000,0}
+ };
+ for(int Index=0;Index<UE_ARRAY_COUNT(CabinSites);Index++){
+  FVector Site=CabinSites[Index];
+  Site.Z=Terrain(Site.X,Site.Y)+25;
+  Piece(WorldRoot,Site-FVector(0,0,85),{1378,1378,168},0x474440);
+  Cabin(Site,Index%2?1200:900,0x776553,Index+6);
  }
  auto* Grade=GetWorld()->SpawnActor<APostProcessVolume>();
  // The NullRHI import saved correct collision but some render tiles are blank.
@@ -112,6 +140,15 @@ void AFrostPawn::Valley(){
    double Z=Height(X,Y);
    if(X*Step-200000< -27500&&X*Step-200000> -35000&&FMath::Abs(Y*Step-200000)<2100)
     Z=Terrain(X*Step-200000,Y*Step-200000);
+   const double WX=X*Step-200000,WY=Y*Step-200000;
+   if(WY< -18000&&WY> -38600&&WX> -29900&&WX<52800)Z=Cedar::Grade(WX,WY,Z,false);
+   if(WY< -18000&&WY> -38600&&FMath::Abs(WX-TimberRoad::MillX(-WY))<850)Z-=36;
+   // Include the complete grid quad around a foundation, not just vertices inside.
+   for(const auto& Base:CabinBases){
+    if(FMath::Abs(WX-Base.X)<1095 && FMath::Abs(WY-Base.Y)<1095)
+     Z=FMath::Min(Z,Base.Z-2);
+   }
+   if(FMath::Abs(WX-91000)<6400&&FMath::Abs(WY+119000)<3650)Z=FMath::Min(Z,0.);
    P.Emplace(I*4*Step,J*4*Step,Z-3);
    int A=X/4,B=Y/4,L=B*Width+A;
    FVector Normal(Field[L-(A>0)]-Field[L+(A<Width-1)],
@@ -185,23 +222,21 @@ void AFrostPawn::Valley(){
   M->SetupAttachment(WorldRoot);M->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,Name));
   M->SetCollisionEnabled(ECollisionEnabled::NoCollision);M->SetCullDistances(28000,52000);M->RegisterComponent();return M;
  };
- const FVector2D EdgeLots[]={{-8100,1800},{-9500,5600},{-4200,7900},{1900,8500},{7100,7600},{-6000,-8100},{5200,-8400},{-9500,-7400}};
- for(int I=0;I<UE_ARRAY_COUNT(EdgeLots);I++){
-  const auto& XY=EdgeLots[I];
-  const FVector Base(XY.X,XY.Y,Terrain(XY.X,XY.Y)+16);
-  Piece(WorldRoot,Base-FVector(0,0,51),{1378,1378,100},0x494745);
-  Cabin(Base,900,0x776553,2*I+1);
- }
  auto* Pine=Batch(TEXT("/Game/Modular_Rural_Cabin/Meshes/Foliage/SM_Pine_Tree_01"));
  if(UStaticMesh* Tree=Pine->GetStaticMesh()){
   auto Box=Tree->GetBoundingBox();
   TArray<FTransform> Instances;
   TArray<uint8> Zones;
   FFileHelper::LoadFileToArray(Zones,*(FPaths::ProjectContentDir()/TEXT("Runtime/Zones.bin")));
-  for(int I=0;I<46100;I++){
+  for(int I=-420;I<46100;I++){
    double Radius=I<2100?25600:199900;
    double X=Rand.FRandRange(-Radius,Radius),Y=Rand.FRandRange(-Radius,Radius);
-   if(TimberLots::InYard(X,Y,1260))continue;
+   if(I<0){
+    X=Rand.FRandRange(-24500,50700);
+    Y=Cedar::Line(X)+(I%2?1:-1)*Rand.FRandRange(2450,6600);
+    if(FMath::Abs(X-Cedar::West(Y))<930||Cedar::Edge(X,Y)<760)continue;
+   }
+   if((Y< -27700&&Y> -39000&&(Cedar::Edge(X,Y)<670||FMath::Abs(X-Cedar::West(Y))<680))||OnBypass(X,Y,650)||TimberLots::InYard(X,Y,1260))continue;
    if(CabinBases.ContainsByPredicate([&](const FVector& C){return FMath::Abs(C.X-X)<1080&&FMath::Abs(C.Y-Y)<1080;}))continue;
    if(I>=2100){
     if(FMath::Max(FMath::Abs(X),FMath::Abs(Y))<25600)continue;
@@ -276,23 +311,6 @@ void AFrostPawn::Valley(){
    if(Bay>=5)PlaceCargo(TEXT("Ind_Fac_Container_Drum_Metal_Worn_01"),{X,Y+183,0},Bay*29.);
   }
  }
- // Three detached cabins supplement the existing central residential block.
- for(int Index=0;Index<UE_ARRAY_COUNT(TimberLots::Centers);Index++){
-  const auto& Lot=TimberLots::Centers[Index];
-  const FVector Base(Lot.X,Lot.Y,Terrain(Lot.X,Lot.Y));
-  Piece(WorldRoot,Base-FVector(0,0,66),{1378,1378,130},0x474440);
-  Cabin(Base,Index%2?1200:900,0x776553,20+Index);
- }
- const FVector CabinSites[]={
-  {10000,-9000,0},{14000,9000,0},{-10500,-3600,0},
-  {24000,3000,0},{41000,6000,0},{44000,5000,0},{65000,-5000,0},
-  {16000,-28000,0},{64000,-81000,0},{-41000,4000,0}
- };
- for(int Index=0;Index<UE_ARRAY_COUNT(CabinSites);Index++){
-  FVector Site=CabinSites[Index];
-  Site.Z=Terrain(Site.X,Site.Y)+25;
-  Cabin(Site,Index%2?1200:900,0x776553,Index+6);
- }
  // Group exposed granite and broken concrete around existing forest clearings.
  auto Scatter=[&](const TCHAR* Path,int Every,double Span,bool Rubble){
   auto* Group=Batch(Path);
@@ -307,7 +325,7 @@ void AFrostPawn::Valley(){
    const int Count=Stream.RandRange(2,5);
    for(int J=0;J<Count;J++){
     FVector At=Center+FRotator(0,Stream.FRandRange(0,360),0).Vector()*Stream.FRandRange(165,560);
-    if(TimberLots::InYard(At.X,At.Y,1500)||FMath::Abs(At.Y)<1180||FMath::Abs(At.X)<1200||
+    if(OnBypass(At.X,At.Y,620)||TimberLots::InYard(At.X,At.Y,1500)||FMath::Abs(At.Y)<1180||FMath::Abs(At.X)<1200||
        (At.X>-7200&&At.X<13100&&FMath::Abs(At.Y)<7100)||
        (FMath::Abs(At.X-91000)<31500&&FMath::Abs(At.Y+119000)<24000)||
        FMath::Abs(At.X/100-RiverX(At.Y/100))<Bank(At.Y/100)+2)continue;
@@ -329,5 +347,6 @@ void AFrostPawn::Valley(){
  };
  Scatter(TEXT("/Game/Winter/Boulder/boulder_01_1k/StaticMeshes/boulder_01_1k"),17,260,false);
  Scatter(TEXT("/Game/Scene_Warehouse/Assets/MS/3D/Urb_Roa_Debris_Concrete_Damaged_04/SM_Urb_Roa_Debris_Concrete_Damaged_04"),21,185,true);
+ BuildBypass();
  UE_LOG(LogTemp,Display,TEXT("M37 terrain 4033; pines=%d; crossings=3"),Pine->GetInstanceCount());
 }

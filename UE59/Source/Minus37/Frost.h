@@ -203,6 +203,10 @@ public:
  void City();
  void Valley();
  void WinterPass();
+ void BuildBypass();
+ static bool OnBypass(double X,double Y,double Margin);
+ static void EnableSnow(UPrimitiveComponent* Surface);
+ float SnowHeight(FVector At,float Base)const;
  USceneComponent* PassArm=nullptr;
  bool PassOpen=false;
  float PassLift=0;

@@ -63,8 +63,8 @@ struct FBoards {
 }
 
 void AFrostPawn::Outskirts(){
- FBoards Bark,Needles,Snow;
  FRandomStream Forest(888);
+ FBoards Bark,Needles,Snow;
  // Irregular drooping boughs, built in the same three batches as the tree line.
  FRandomStream Spruce(7301);
  for(const FVector& Base:StreetTrees){
@@ -90,28 +90,6 @@ void AFrostPawn::Outskirts(){
      Snow.Limb(B+Up,Tip+Up,L*.32,.7);
     }
    }
-  }
- }
- // A staggered tree line beyond the playable area hides the map boundary.
- for(int S:{-1,1})for(int Axis=0;Axis<2;Axis++){
-  int Span=Axis?9000:6000;
-  for(int I=-Span;I<=Span;I+=145){
-   double D=Forest.FRandRange(350,2040);
-   FVector Base=Axis?FVector(3000+I,S*(6000+D),-125):FVector(3000+S*(9000+D),I,-125);
-   double H=Forest.FRandRange(710,1780);
-   Bark.Limb(Base,Base+FVector(0,0,H),H*.019,2);
-   for(int Tier=0;Tier<11;Tier++){
-    FVector Top=Base+FVector(0,0,H*(1.-Tier*.065));
-    double W=H*(.047+Tier*.011);
-    Needles.Boughs(Top,W,H*.17,Forest);
-    if(Tier%2==0)Snow.Boughs(Top+FVector(0,0,6),W*.9,H*.124,Forest);
-   }
-  }
-  for(int I=-Span;I<=Span;I+=1450){
-   FVector At=Axis?FVector(3000+I,S*7260,-370):FVector(3000+S*10260,I,-370);
-   auto* Bank=Piece(WorldRoot,At,{3440,3380,Forest.FRandRange(950,1770)},0xbfcbd6,1);
-   Bank->SetMaterial(0,Finish(Bank,0xb7c7d7,TEXT("Snowpack"),.93f,8,7));
-   Bank->SetCastShadow(false);
   }
  }
  for(int X:{7200,9600}){
@@ -195,8 +173,9 @@ void AFrostPawn::Outskirts(){
   PlaceHouseLamp({310,-64,212},1650,K%2?FLinearColor(.61f,.72f,1):FLinearColor(1,.65f,.38f));
   PlaceHouseLamp({-182,-96,270},2050,K%3?FLinearColor(.57f,.72f,1):FLinearColor(1,.58f,.26f));
   for(int I=0;I<15;I++){
-   double X=Weather.FRandRange(-70,890),Y=I%2?475:-237;
+   double X=Weather.FRandRange(-70,890),Y=I%2?550:-306;
    auto* Drift=Piece(WorldRoot,A+FVector(X,Y,1),{Weather.FRandRange(143,320),Weather.FRandRange(65,150),Weather.FRandRange(23,82)},0xe2eaf1,1);
+   EnableSnow(Drift);
    Drift->SetMaterial(0,Finish(Drift,0xd7e3ed,TEXT("Snowpack"),.94f));
   }
   // Fragmented yard fencing, with snow on the rail and a navigable front path.

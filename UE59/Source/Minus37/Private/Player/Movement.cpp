@@ -76,7 +76,8 @@ void AFrostPawn::Tick(float D){
   double X=Wrap(I*941.+Game.Time*Sky.Wind-Origin.X)-900.;
   double Y=Wrap(I*367.+Game.Time*12.-Origin.Y)-900.;
   double Z=Wrap(I*489.-Game.Time*(210.+I%70))*.38;
-  if(!Indoors(Origin+FVector(X,Y,Z)))DrawDebugPoint(GetWorld(),Origin+FVector(X,Y,Z),1.6f,FColor(217,235,255),false,0.f);
+  const FVector Flake=Origin+FVector(X,Y,Z);
+  if(!Indoors(Flake)&&Flake.Z>Terrain(Flake.X,Flake.Y))DrawDebugPoint(GetWorld(),Flake,1.6f,FColor(217,235,255),false,0.f);
  }
  DoorStep(D);
  for(int I=Spray.Num()-1;I>=0;--I){

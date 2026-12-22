@@ -69,7 +69,8 @@ void AFrostPawn::WinterPass(){
   }
  }
  for(int K=W+1;K<P.Num()-W-1;K++)N[K]=FVector::CrossProduct(P[K+W]-P[K-W],P[K+1]-P[K-1]).GetSafeNormal();
- Road->CreateMeshSection(0,P,Tri,N,UV,Colors,Tangents,false);
+ Road->CreateMeshSection(0,P,Tri,N,UV,Colors,Tangents,true);
+ EnableSnow(Road);
  Road->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Winter/Pass/M_Slush")));Road->RegisterComponent();
  auto* Pines=NewObject<UHierarchicalInstancedStaticMeshComponent>(this);
  Pines->SetupAttachment(Root);Pines->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Modular_Rural_Cabin/Meshes/Foliage/SM_Pine_Tree_01")));

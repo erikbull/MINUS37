@@ -1,4 +1,5 @@
 #include "Frost.h"
+#include "Private/World/Routes.h"
 #include "Private/World/Furniture.h"
 #include "Private/World/HouseFloor.h"
 #include "TimberLots.h"
@@ -55,6 +56,8 @@ void AFrostPawn::Car(FVector A,uint32 Color){
 }
 
 bool AFrostPawn::Indoors(FVector P)const{
+ if(FMath::Abs(P.X+32800)<158&&FMath::Abs(P.Y-371)<163&&P.Z<1128)return true;
+ if(FMath::Abs(P.X+32795)<147&&FMath::Abs(P.Y+385)<144&&P.Z<1120)return true;
  for(const FVector& C:CabinBases)
   if(FMath::Abs(P.X-C.X)<686&&FMath::Abs(P.Y-C.Y)<686)return true;
  if(TimberLots::InYard(P.X,P.Y,686))return true;
@@ -271,7 +274,7 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
    double L=17.+(Type*41+K*73)%52;
    Piece(House,{-669.+K*81+16*FMath::Sin(double(Type+K)),S*819.,Peak-Drop-L*.5},{8,8,L},0x9caec0,3)->SetRelativeRotation({180,0,0});
   }
-  Piece(House,{0,S*708.,0},{1210,156,91},0xdce7f1,1);
+  EnableSnow(Piece(House,{0,S*782.,-5},{1170,156,89},0xdce7f1,1));
   Part(TEXT("Props/Wooden_Table_Small"),{S*330.,S*320.,0},{0,90,0},{1.2,1.7,1.15});
   Part(S>0?TEXT("Props/Bowl"):TEXT("Props/Mug"),{S*380.,S*325.,96},{0,Type*13.,0},{1,1,1});
   Block({S*330.,S*320.,48},{196,85,96});
@@ -287,6 +290,71 @@ void AFrostPawn::Cabin(FVector A,int H,uint32 Color,int Type){
 }
 
 void AFrostPawn::VerifyWorld(){
+ const bool CedarTest=FParse::Param(FCommandLine::Get(),TEXT("M37Cedar"));
+ if(HudCheck&&(CedarTest||FParse::Param(FCommandLine::Get(),TEXT("M37Routes")))){
+  auto Stand=[&](int Route,double U){
+   auto XY=TimberRoad::Axis(Route,U);
+   if(Route==3){double Y=-35500.+6000*U;return FVector(Cedar::West(Y),Y,Terrain(Cedar::West(Y),Y)+7);}
+   FVector Loc(XY.X,XY.Y,0);
+   Loc.Z=SnowHeight(Loc,Terrain(XY.X,XY.Y));return Loc;
+  };
+  auto Look=[&](int Route,double U,double Angle,double Height){
+   FVector Loc=Stand(Route,U);Loc.Z+=Height;FreeFlight=Height>0;SetActorLocation(Loc);
+   Yaw=Angle;Pitch=Height>0?-36:-4;
+  };
+  if(CheckStage==0){
+   for(int R=0;R<(CedarTest?4:3);R++){
+    int Failed=0;const int Count=R==0?2500:R==1?240:R==3?240:5300;
+    FVector A=Stand(R,0);
+    for(int I=1;I<=Count;I++){
+     FVector B=Stand(R,double(I)/Count);
+     bool OK=Crossing(B.X,B.Y)&&FMath::Abs(B.Z-A.Z)<2+.95*FVector::Dist2D(A,B);
+     for(int Z:{0,72,144})OK&=Clear(A+FVector(0,0,Z),B+FVector(0,0,Z),36);
+     if(!OK&&Failed++<4)UE_LOG(LogTemp,Warning,TEXT("Route obstruction %d %s"),R,*B.ToString());
+     A=B;
+    }
+    UE_LOG(LogTemp,Display,TEXT("Route %d tests=%d failures=%d"),R,Count,Failed);
+   }
+   if(CedarTest){Look(2,.201,-49,1730);Pitch=-27;}else Look(0,.936,-102,2890);CheckStage++;
+  }else if(CheckStage==1&&Game.Time>5){
+   FScreenshotRequest::RequestScreenshot(CedarTest?TEXT("CedarBridge.png"):TEXT("RingFork.png"),false,false);CheckStage++;
+  }else if(CheckStage==2&&Game.Time>6){if(CedarTest){Look(2,.105,-48,2900);Pitch=-31;}else Look(2,.977,-90,0);CheckStage++;
+  }else if(CheckStage==3&&Game.Time>11){
+   FScreenshotRequest::RequestScreenshot(CedarTest?TEXT("CedarVillage.png"):TEXT("MillApproach.png"),false,false);CheckStage++;
+  }else if(CheckStage==4&&Game.Time>12){if(CedarTest){Look(3,.03,81,480);Pitch=-10;}else Look(2,.32,-42,0);CheckStage++;
+  }else if(CheckStage==5&&Game.Time>16){
+   FScreenshotRequest::RequestScreenshot(CedarTest?TEXT("CedarWest.png"):TEXT("ForestRoute.png"),false,false);CheckStage++;
+  }else if(Game.Time>17)CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));
+  return;
+ }
+ if(HudCheck&&FParse::Param(FCommandLine::Get(),TEXT("M37SnowRoad"))){
+  if(CheckStage==0){
+   int Dry=0;
+   for(const auto& Base:CabinBases){
+    bool OK=true;
+    for(int X=-600;X<=600;X+=100)for(int Y=-600;Y<=600;Y+=100)
+     OK&=SnowHeight(Base+FVector(X,Y,0),Base.Z)<=Base.Z+.5;
+    Dry+=OK;
+    if(!OK)UE_LOG(LogTemp,Error,TEXT("Snow at cabin %s"),*Base.ToString());
+   }
+   UE_LOG(LogTemp,Display,TEXT("Snow test dry=%d/%d"),Dry,CabinBases.Num());
+   SetActorLocation({3060,12000,Terrain(3060,12000)});Yaw=90;Pitch=-15;CheckStage++;
+  }else if(CheckStage==1&&Game.Time>3){
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::W,IE_Pressed,FPlatformTime::Cycles64()));CheckStage++;
+  }else if(CheckStage==2&&(GetActorLocation().Y>12420||Game.Time>5.5)){
+   CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),EKeys::W,IE_Released,FPlatformTime::Cycles64()));
+   FVector Here=GetActorLocation();UE_LOG(LogTemp,Display,TEXT("Snow test walk height=%.1f y=%.1f"),Here.Z-Terrain(Here.X,Here.Y),Here.Y);CheckStage++;
+  }else if(CheckStage==3&&Game.Time>6){
+   SetActorLocation({3400,11930,Terrain(3400,11930)});Yaw=187;Pitch=-5;CheckStage++;
+  }else if(CheckStage==4&&Game.Time>9){
+   FScreenshotRequest::RequestScreenshot(TEXT("Bypass.png"),false,false);CheckStage++;
+  }else if(CheckStage==5&&Game.Time>10){
+   const FVector Base=CabinBases[8];SetActorLocation(Base+FVector(447,0,0));Yaw=-129;Pitch=-19;CheckStage++;
+  }else if(CheckStage==6&&Game.Time>14){
+   FScreenshotRequest::RequestScreenshot(TEXT("DryCabin.png"),false,false);CheckStage++;
+  }else if(Game.Time>18)CastChecked<APlayerController>(GetController())->ConsoleCommand(TEXT("quit"));
+  return;
+ }
  if(HudCheck&&FParse::Param(FCommandLine::Get(),TEXT("M37Flight"))){
   auto Key=[this](FKey Button,bool Press){
    CastChecked<APlayerController>(GetController())->InputKey(FInputKeyEventArgs(nullptr,FInputDeviceId::CreateFromInternalId(0),Button,Press?IE_Pressed:IE_Released,FPlatformTime::Cycles64()));

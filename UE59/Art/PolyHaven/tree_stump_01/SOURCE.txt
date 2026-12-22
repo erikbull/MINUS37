@@ -1,0 +1,5 @@
+Tree Stump 01, Poly Haven, CC0
+https://polyhaven.com/a/tree_stump_01
+https://polyhaven.com/license
+glTF and 2K textures from https://api.polyhaven.com/files/tree_stump_01, verified against API checksums.
+Import using Art/import_stump.py with UE Editor Python and -AllowCommandletRendering.

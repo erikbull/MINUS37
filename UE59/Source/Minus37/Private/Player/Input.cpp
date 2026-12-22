@@ -89,9 +89,9 @@ void AFrostPawn::InputStep(float D,APlayerController* PC){
   for(const FVector& Base:CabinBases){
    const double Edge=FMath::Max(FMath::Abs(Point.X-Base.X),FMath::Abs(Point.Y-Base.Y));
    if(Edge<690)return float(Base.Z);
-   if(Edge<850)return float(FMath::Lerp(Base.Z,double(Terrain(Point.X,Point.Y)),(Edge-690)/160.));
+   if(Edge<850)return SnowHeight(Point,float(FMath::Lerp(Base.Z,double(Terrain(Point.X,Point.Y)),(Edge-690)/160.)));
   }
-  return Terrain(Point.X,Point.Y);
+  return SnowHeight(Point,Terrain(Point.X,Point.Y));
  };
  if(!Game.Bag&&Tap(EKeys::J)){
   if(FreeFlight){
@@ -123,7 +123,7 @@ void AFrostPawn::InputStep(float D,APlayerController* PC){
  if(!Game.Bag&&!Low&&Tap(EKeys::SpaceBar))JumpMotion.Launch();
  const bool InFlight=JumpMotion.Airborne;
  const float GroundZ=WalkSurface(P,P.Z);
- P.Z=FMath::Max(P.Z,double(GroundZ));
+ P.Z=InFlight?FMath::Max(P.Z,double(GroundZ)):double(GroundZ);
  if(InFlight){
   // Keep the standing clearance even when crouch is pressed mid-flight.
   float Limit=1000;
