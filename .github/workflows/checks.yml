@@ -1,0 +1,21 @@
+name: MINUS37 checks
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate animation, textures and UV data
+        run: python3 UE59/Tests/assets.py
+      - name: Test gameplay rules
+        run: |
+          g++ -std=c++20 -Wall -Wextra UE59/Tests/rules.cpp -o "$RUNNER_TEMP/rules"
+          "$RUNNER_TEMP/rules"
