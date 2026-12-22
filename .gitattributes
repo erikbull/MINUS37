@@ -11,3 +11,6 @@
 *.jpg binary
 *.gif binary
 *.webp binary
+
+*.pcm binary
+*.ttf binary

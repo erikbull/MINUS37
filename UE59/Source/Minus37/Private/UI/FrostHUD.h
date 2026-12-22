@@ -43,6 +43,8 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<UTexture2D> Checkpoint;
     UPROPERTY(Transient)
+    TObjectPtr<UTexture2D> DossierAtlas;
+    UPROPERTY(Transient)
     TObjectPtr<USoundWaveProcedural> Theme;
     UPROPERTY(Transient)
     TObjectPtr<UAudioComponent> MusicPlayer;
@@ -55,6 +57,8 @@ private:
     float LastMouseX = -100, LastMouseY = -100;
     bool InitializedTitle = false, Closing = false, Quitting = false, BackHover = false;
     int DragRow = INDEX_NONE;
+    int LastDistrictBlock = -2;
+    float LocationNotice = 0.f;
 
     void DrawAtmosphere(const AFrostPawn& Player);
     void DrawExposure(const Winter::HudState& State, float HitFlash, float Seconds);
@@ -82,6 +86,7 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<UTexture2D> InjuryMask;
     TSharedPtr<const FCompositeFont> Gauge;
+    TSharedPtr<const FCompositeFont> LogoFont, MenuUIFont, MenuMonoFont;
     Winter::HudExposure Exposure;
     float Unit = 1.f;
     double SampleStart = 0;

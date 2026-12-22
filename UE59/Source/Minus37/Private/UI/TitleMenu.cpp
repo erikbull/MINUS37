@@ -10,6 +10,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Paths.h"
+#include "Fonts/CompositeFont.h"
 
 using Winter::Cue;
 using Winter::Page;
@@ -22,8 +23,22 @@ void AFrostHUD::DrawTitle(AFrostPawn& Player)
     if (!InitializedTitle)
     {
         InitializedTitle = true;
-        Checkpoint =
-            FImageUtils::ImportFileAsTexture2D(FPaths::ProjectContentDir() / TEXT("Runtime/Menu/Checkpoint.png"));
+        const FString ResourcePath = FPaths::ProjectContentDir() / TEXT("Runtime/Menu");
+        Checkpoint = FImageUtils::ImportFileAsTexture2D(ResourcePath / TEXT("Checkpoint.png"));
+        const FString DossierPath = ResourcePath / TEXT("DossierAtlas.jpg");
+        if (FPaths::FileExists(DossierPath))
+            DossierAtlas = FImageUtils::ImportFileAsTexture2D(DossierPath);
+
+        auto LoadTitleFont = [&](const TCHAR* Name, TSharedPtr<const FCompositeFont>& Out)
+        {
+            const FString Path = ResourcePath / Name;
+            if (FPaths::FileExists(Path))
+                Out = MakeShared<FStandaloneCompositeFont>(FName(TEXT("Regular")), Path,
+                    EFontHinting::AutoLight, EFontLoadingPolicy::LazyLoad);
+        };
+        LoadTitleFont(TEXT("RussoOne-Regular.ttf"), LogoFont);
+        LoadTitleFont(TEXT("GolosText.ttf"), MenuUIFont);
+        LoadTitleFont(TEXT("IBMPlexMono-Regular.ttf"), MenuMonoFont);
         Options[0] = Player.GetVolume();
         GConfig->GetFloat(TEXT("Minus37"), TEXT("TitleMusic"), Options[1], GGameUserSettingsIni);
         Options[1] = FMath::Clamp(Options[1], 0.f, 1.f);
@@ -64,6 +79,7 @@ void AFrostHUD::DrawTitle(AFrostPawn& Player)
     {
         StopTitleAudio();
         Checkpoint = nullptr;
+        DossierAtlas = nullptr;
         PC->bShowMouseCursor = false;
         PC->SetInputMode(FInputModeGameOnly());
         PC->FlushPressedKeys();
@@ -152,7 +168,7 @@ void AFrostHUD::TitleInput(APlayerController& PC, AFrostPawn& Player)
         }
         if (Inside && (Moved || Click))
         {
-            const auto Result = Title.Select(Row);
+            Title.Select(Row);
             if (Click)
             {
                 if (Title.Screen == Page::Dossier || Settings)
@@ -161,13 +177,12 @@ void AFrostHUD::TitleInput(APlayerController& PC, AFrostPawn& Player)
                     TitleCommand(Title.Accept(), Player);
                 return;
             }
-            PlayTitleCue(Result);
         }
     }
     if (Tap(EKeys::Down) || Tap(EKeys::S) || Tap(EKeys::MouseScrollDown))
-        PlayTitleCue(Title.Move(1));
+        Title.Move(1);
     if (Tap(EKeys::Up) || Tap(EKeys::W) || Tap(EKeys::MouseScrollUp))
-        PlayTitleCue(Title.Move(-1));
+        Title.Move(-1);
     const bool Accept = Tap(EKeys::Enter) || Tap(EKeys::SpaceBar);
     if (Settings)
     {
