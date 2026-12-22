@@ -157,8 +157,4 @@ void AFrostHUD::DrawAtmosphere(const AFrostPawn& Player) {
                         1, false, I*79 + A*61, FVector2D(.5,.5));
         }
     }
-    if (Player.VHS > 0) {
-        for (int Y = 0; Y < H; Y += 4)
-            DrawRect(FLinearColor(0,0,.03f,Player.VHS*.016f), 0, Y, W, 1);
-    }
 }

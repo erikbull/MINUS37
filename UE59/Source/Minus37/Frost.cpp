@@ -76,5 +76,10 @@ void AFrostPawn::EnterDistrict(){
  Glove=Node(Eye,{33,-12,-23});
  Shell=Node(Glove,{8,0,4});
  Equipment();
+ WinterPass();
+ if(!CheckRun||FParse::Param(FCommandLine::Get(),TEXT("M37Pass"))){
+  Yaw=180;Pitch=2;
+  SetActorLocationAndRotation({-30000,0,Terrain(-30000,0)},{0,180,0});
+ }
  if(CheckRun&&!HudCheck)VerifyWorld();
 }
