@@ -3,6 +3,23 @@
 #include <cmath>
 #include <vector>
 namespace Winter {
+ struct Jump {
+  float Speed=0;
+  bool Airborne=false;
+  bool Launch(){
+   if(Airborne)return false;
+   Speed=360;Airborne=true;return true;
+  }
+  float Step(float Z,float Dt,float Ceiling){
+   if(!Airborne)return Z;
+   constexpr float Gravity=1100;
+   float Next=Z+(Speed-.5f*Gravity*Dt)*Dt;
+   Speed-=Gravity*Dt;
+   if(Next>=Ceiling){Next=Ceiling;Speed=std::min(Speed,0.f);}
+   if(Next<=0&&Speed<=0){Airborne=false;Speed=0;return 0;}
+   return Next;
+  }
+ };
  constexpr bool RifleCache(int Roll){return Roll>=0&&Roll<15;} // One roll per world, 0..999.
  constexpr int StepNoise(bool Low,bool Run){return Low?250:Run?2700:800;}
 }

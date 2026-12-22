@@ -30,7 +30,7 @@ USceneComponent* AFrostPawn::Loft(USceneComponent* Parent,std::initializer_list<
  const bool CoatArm=Leather&&Parent==Sleeve;
  const bool Metal=Map==TEXT("Parker");
  const bool Wood=Map==TEXT("Walnut");
- const int Sides=CoatArm?96:FirstPerson?48:32,Row=Sides+1;
+ const int Sides=CoatArm?96:Leather?64:FirstPerson?48:32,Row=Sides+1;
  TArray<FProcMeshTangent> Tangents;
  TArray<FVector> P,N;TArray<FVector2D> UV;TArray<int32> Tri;
  auto Expo=[Power](double X){return FMath::Abs(X)<1.e-6?0.:FMath::Sign(X)*FMath::Pow(FMath::Abs(X),Power);};
@@ -154,14 +154,18 @@ void AFrostPawn::Handset(){
 }
 
 void AFrostPawn::Grip(float D,double Reach,double Lift){
- FVector Wrist=Glove->GetRelativeTransform().TransformPosition({-10.4,0,0});
+ FVector Wrist=Glove->GetRelativeTransform().TransformPosition({-11.3,0,0});
  double Read=WatchBlend*WatchBlend*(3-2*WatchBlend);
- FVector Start=FMath::Lerp(FVector(7,-22,-35),FVector(29,-34,-13),Read);
+ // Let the elbow follow the hand during reloads and the watch animation.
+ const FVector Forward=Glove->GetRelativeRotation().Vector();
+ const FVector Elbow=FMath::Lerp(FVector(7,-22,-35),FVector(29,-34,-13),Read);
+ const FVector Direction=FMath::Lerp((Wrist-Elbow).GetSafeNormal(),Forward,.42).GetSafeNormal();
+ const FVector Start=Wrist-Direction*FMath::Clamp((Wrist-Elbow).Size(),29.,43.);
  FVector Axis=Wrist-Start;
  Sleeve->SetRelativeLocation(Start);
  FRotator ArmRotation=Axis.Rotation();ArmRotation.Roll=Read*75;
  Sleeve->SetRelativeRotation(ArmRotation);
- Sleeve->SetRelativeScale3D({Axis.Size()/28,.69,.69});
+ Sleeve->SetRelativeScale3D({Axis.Size()/27.4,.74,.74});
  for(int I=0;I<4;I++){
   double Flex=Lift>0?(I>1?.26:.87):Game.Open?.53:1-Reach*.89;
   auto Fold=[D](USceneComponent* Part,double PitchAngle,double Spread){
@@ -169,9 +173,9 @@ void AFrostPawn::Grip(float D,double Reach,double Lift){
   };
   double Curl=FMath::Lerp(Flex,0.,Read);
   double Wrap=Game.Shotgun()&&!Game.Open&&Smoking<=0&&!MovingItem?(1-Read):0.;
-  Fold(Knuckles[I],Curl*(43-I*5)+Wrap*11-Read*(6-I*2),Reach*(I-2)*4+(I-1.5)*(1.7-Read*.9));
-  Fold(Joint[I],Curl*(58-I*4)+Wrap*14-Read*(20-I*4),0);
-  Fold(Tips[I],Curl*(29-I*3)+Wrap*9-Read*(16-I*2),0);
+  Fold(Knuckles[I],Curl*(43-I*5)+Wrap*8-Read*3,Reach*(I-2)*4+(I-1.5)*(1.7-Read*.9));
+  Fold(Joint[I],Curl*(58-I*4)+Wrap*22+Read*(16-I*3),0);
+  Fold(Tips[I],Curl*(29-I*3)+Wrap*17+Read*(9-I),0);
  }
  Thumb->SetRelativeRotation({37+Lift*4-Reach*19-Read*71,18+Reach*18+Read*9,0});
 }

@@ -44,7 +44,7 @@
 
 ## Регрессионный сценарий
 
-Геометрия перчаток, рукава, двустволки и кузовов создаётся в `Source/Minus37/Profiles.cpp`, `Equipment.cpp` и `District.cpp`. Анимация пальцев и оружия процедурная. В `People.cpp` строятся модели героя и заражённого. Развёртка использует листы `Survivor.png` и `Infected.png` из `Content/Runtime`. Герой показывается в карманах, от первого лица видны отдельные руки. Для повторной генерации карт из корня проекта UE59 выполните `python Art/detail_maps.py`, затем `python Tests/assets.py`. Скрипт использует стандартную библиотеку Python и перезаписывает карты в Content/Runtime.
+Геометрия перчаток, рукава, двустволки и кузовов создаётся в `Private/Player/Hands.cpp`, `Private/Player/Equipment.cpp` и `Private/World/District.cpp` внутри [модуля Minus37](CODE.md). Анимация пальцев и оружия процедурная. В `Private/Rendering/People.cpp` строятся модели героя и заражённого. Развёртка использует листы `Survivor.png` и `Infected.png` из `Content/Runtime`. Герой показывается в карманах, от первого лица видны отдельные руки. Для повторной генерации карт из корня проекта UE59 выполните `python Art/detail_maps.py`, затем `python Tests/assets.py`. Скрипт использует стандартную библиотеку Python и перезаписывает карты в Content/Runtime.
 
 Кадры проверки в `Saved/Screenshots/WindowsEditor` включают Street, Inside, Reload, Aim, Smoke, Exhale, Pickup, Pistol, Car, Walker, Survivor, Rimewalker, RimeClose, Abandoned и RuinInterior. Снимки перезаписываются при повторном прогоне. Исходные кадры до переработки сохранены в `Saved/Screenshots/BeforeArt`.
 

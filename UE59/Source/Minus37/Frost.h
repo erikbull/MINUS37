@@ -5,7 +5,10 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/HUD.h"
 #include "HudState.h"
+#include "UI/TitleState.h"
 #include "Frost.generated.h"
+class USoundWaveProcedural;
+class UAudioComponent;
 
 class UCameraComponent;
 class UProceduralMeshComponent;
@@ -34,6 +37,8 @@ class AFrostMode : public AGameModeBase {
  GENERATED_BODY()
 public:
  AFrostMode();
+ UFUNCTION(BlueprintCallable,Category="Terrain")
+ static bool BuildValley(UWorld* World,UMaterialInterface* Material,float Range,float Base);
 };
 class AFrostPawn;
 struct FCompositeFont;
@@ -50,6 +55,40 @@ public:
  void Dial(class AFrostPawn* P,float ScreenWidth);
 
 private:
+    void DrawTitle(AFrostPawn& Player);
+    void PaintTitle();
+    void TitleBackground();
+    void TitleDossier(float Alpha, float Offset);
+    void TitleLabel(const FString& Label, float X, float Y, float Size, FLinearColor Color, bool Heavy = false,
+                    bool Digits = false);
+    void TitleBox(float X, float Y, float W, float H, FLinearColor Tint);
+    void InitTitleAudio();
+    void PumpTitleAudio();
+    void StopTitleAudio();
+    void PlayTitleCue(Winter::Cue Sound);
+    void TitleCommand(Winter::Cue Sound, AFrostPawn& Player);
+    void TitleInput(APlayerController& PC, AFrostPawn& Player);
+    void AdjustOption(int Row, float Amount, AFrostPawn& Player);
+#if !UE_BUILD_SHIPPING
+    void CheckMenu(AFrostPawn& Player);
+    int32 MenuFrame = INDEX_NONE;
+#endif
+    UPROPERTY(Transient)
+    TObjectPtr<UTexture2D> Checkpoint;
+    UPROPERTY(Transient)
+    TObjectPtr<USoundWaveProcedural> Theme;
+    UPROPERTY(Transient)
+    TObjectPtr<UAudioComponent> MusicPlayer;
+    TArray<uint8> ThemeSamples;
+    int32 ThemePosition = 0;
+    Winter::TitleState Title;
+    float Options[4] = {.65f, .8f, 1.f, 0.f};
+    float TitleTime = 0, PageTime = 0, RowPosition = 0, CloseTime = 0;
+    float UnitX = 0, UnitY = 0, TitleScale = 1, BackdropX = 0, BackdropY = 0, BackdropW = 0, BackdropH = 0;
+    float LastMouseX = -100, LastMouseY = -100;
+    bool InitializedTitle = false, Closing = false, Quitting = false, BackHover = false;
+    int DragRow = INDEX_NONE;
+
  void BuildMasks();
  void DrawAtmosphere(const AFrostPawn& Player);
  void DrawExposure(const Winter::HudState& State, float HitFlash, float Seconds);
@@ -90,6 +129,13 @@ public:
  virtual void BeginPlay() override;
  virtual void Tick(float D) override;
  FWinterRules Game;
+ bool AtTitle=false,StartRequested=false;
+ void EnterDistrict();
+ void RequestNewGame(){StartRequested=true;}
+ void ApplyPreferences(float Master,float Mouse,float Tape);
+ float GetVolume()const{return Volume;}
+ float GetSensitivity()const{return Sensitivity;}
+ float GetTapeMix()const{return VHS;}
  bool Menu=false,Low=false,CheckRun=false,InputReady=false;
  bool Friendly=true,HudCheck=false;
  bool UseFrostline=false,ShowFPS=false,PinCritical=true,Inspect=false;
@@ -97,6 +143,13 @@ public:
  USceneComponent* Watch=nullptr;
  void MakeWatch();
  TArray<FWinterDoor> Doors;
+ struct FMillGate {
+  USceneComponent* Panel;
+  FVector Center;
+  bool Open=false;
+  float Slide=0;
+ };
+ TArray<FMillGate> MillGates;
  USceneComponent *Sidearm=nullptr,*Slide=nullptr,*Mag=nullptr,*SmokeStick=nullptr,*Spark=nullptr,*MovingItem=nullptr;
  struct FDrop{FVector P,V;float Life;};
  TArray<FDrop> Spray;
@@ -139,12 +192,21 @@ public:
  USceneComponent* Dressing=nullptr;
  UProceduralMeshComponent* Coat=nullptr;
  FVector Travel=FVector::ZeroVector;
+ Winter::Jump JumpMotion;
  float ViewAngle=164;
  USceneComponent* Node(USceneComponent* Parent,FVector Loc);
  UStaticMeshComponent* Piece(USceneComponent* Parent,FVector Loc,FVector Size,uint32 RGB,int Shape=0);
  void Outfit();
  void PoseEnemy(FFrostEnemy& E,int Index);
  void City();
+ void Valley();
+ void FactoryHall();
+ float Terrain(double X,double Y)const;
+ bool Crossing(double X,double Y)const;
+ TArray<uint8> Relief;
+ TMap<FIntPoint,TArray<FBox>> PineCells;
+ float OutdoorTemp=-37;
+ class UExponentialHeightFogComponent* ValleyFog=nullptr;
  void Outskirts();
  TArray<FVector> Ruins;
  TArray<FVector> StreetTrees;

@@ -75,5 +75,10 @@ tables={tag:(offset,size) for tag,_,offset,size in
         (struct.unpack_from('>4sIII',font,12+16*i) for i in range(struct.unpack_from('>H',font,4)[0]))}
 assert all(offset+size<=len(font) for offset,size in tables.values())
 assert {'cmap','glyf','hmtx','maxp'} <= {t.decode('ascii') for t in tables}
-assert struct.unpack_from('>H',font,tables[b'maxp'][0]+4)[0]==11
-print('PASS: Gauge face with ten numerals and .notdef')
+assert struct.unpack_from('>H',font,tables[b'maxp'][0]+4)[0]==16
+print('PASS: Gauge face with ten numerals, MINUS and .notdef')
+menu=runtime/'Menu'
+assert (menu/'Checkpoint.png').read_bytes()[:8]==b'\x89PNG\r\n\x1a\n'
+pcm=(menu/'Minus37OST.pcm').stat().st_size
+assert pcm % 4 == 0 and 64 < pcm / (44100*4) < 65
+print('PASS: title backdrop and 44.1 kHz stereo OST')
